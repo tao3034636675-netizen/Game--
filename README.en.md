@@ -51,14 +51,29 @@ A lightweight, ad-free Windows 11 game optimizer built around one core job: **ac
 
 ## Quick Start
 
-### Option 1: Prebuilt Releases (AMD & NVIDIA Editions)
+### Option 1: One-Click Auto-Install via Your AI Agent (Easiest)
+If you use a local AI coding assistant (**Claude Code / Cursor / Codex / Antigravity / OpenCode / Windsurf**, etc.), just copy and paste this prompt — your AI will detect your GPU, install the runtime if missing, download the right edition, verify it, and create shortcuts for you:
+
+```text
+Please automatically install and set up Game-- (https://github.com/tao3034636675-netizen/Game--) on my Windows PC without making me run manual steps:
+1. Detect my discrete GPU vendor (ignore integrated GPU if a discrete AMD/NVIDIA GPU is present):
+   - AMD Radeon -> download Game--_AMD.exe from the latest GitHub Release
+   - NVIDIA GeForce -> download Game--_NVIDIA.exe from the latest GitHub Release
+   Verify the downloaded binary is valid and place it cleanly under %LocalAppData%\GameMinus\.
+2. Check if .NET 6.0 Desktop Runtime (x64) is installed; if missing, install Microsoft.DotNet.DesktopRuntime.6 via winget.
+3. Run a read-only diagnostic check (--diagnose) to verify CPU, GPU, and dedicated VRAM detection, and summarize the result in plain language.
+4. Create Desktop and Start Menu shortcuts, then ask if I want silent elevated auto-start on login (no UAC prompt) and whether RTSS (for the F8 in-game HUD) is installed.
+5. Safety rules: leave GPU overclocking disabled by default, never delete my existing files, and only trigger a standard UAC prompt when admin elevation is required.
+```
+
+### Option 2: Manual Download (AMD & NVIDIA Editions)
 1. Download the build matching your GPU from **[Releases](../../releases)**:
    - **AMD Radeon** → **`Game--_AMD.exe`** (VRAM liberation + AMD ADL2 telemetry + optional ADLX OC/quiet profile switching + Adrenalin DVR/panel reclamation)
    - **NVIDIA GeForce** → **`Game--_NVIDIA.exe`** (VRAM liberation + native `nvml.dll` live telemetry; cleanly strips out AMD-only ADLX/Adrenalin modules and UI)
 2. Ensure [.NET 6.0 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/6.0) is installed.
 3. Run as Administrator (needed for GPU priority, timer lock, and non-elevated Explorer recovery).
 
-### Option 2: Build from Source
+### Option 3: Build from Source
 Requires Windows 10/11 and [.NET 6.0 SDK](https://dotnet.microsoft.com/download/dotnet/6.0):
 
 ```powershell

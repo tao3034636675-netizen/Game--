@@ -95,14 +95,32 @@
 
 ## 快速开始
 
-### 方式一：按显卡直接下载成品（推荐）
+### 方式一：发给你的 AI 助手全自动安装（小白最省事 · 推荐）
+如果你装了 **Claude Code / Cursor / Codex / Antigravity / OpenCode / Windsurf / Trae** 等能操作本机的 AI 助手，直接点右上角复制下面这段提示词发给它，它会自动识别你的显卡、补齐运行库、下载对应专版并做好体检：
+
+```text
+请帮我在当前 Windows 电脑上全自动安装并配置开源工具 Game--（游戏减减），仓库地址：
+https://github.com/tao3034636675-netizen/Game--
+
+请直接按以下步骤帮我全部办妥，不要让我手动输命令：
+1. 自动识别本机独立显卡型号（若同时有核显和独显，以独显为准）：
+   - AMD Radeon 显卡 -> 从 GitHub Releases 最新版下载 Game--_AMD.exe
+   - NVIDIA GeForce 显卡 -> 从 GitHub Releases 最新版下载 Game--_NVIDIA.exe
+   （下载后校验文件大小正常、不是报错网页，安装到固定目录 %LocalAppData%\GameMinus\ 下）
+2. 检查本机是否已安装 .NET 6.0 Desktop Runtime (x64)；如果缺失，直接用 winget（Microsoft.DotNet.DesktopRuntime.6）帮我自动装好。
+3. 运行一次纯只读体检（--diagnose），确认能正确读到我的 CPU、独显型号和显存占用，并把体检结果用大白话报给我。
+4. 在桌面和开始菜单帮我建好 Game-- 快捷方式，并询问我是否顺便开启「开机最高权限静默自启（免每次弹窗）」以及帮我检查是否装了 RTSS（用于游戏内按 F8 呼出数据条）。
+5. 注意安全边界：不要修改我的显卡超频参数（保持默认关闭），不要删除我电脑原有文件；仅在需要管理员 UAC 确认时再弹窗让我点一次「是」。
+```
+
+### 方式二：自己按显卡直接下载成品
 1. 前往本仓库右侧的 **[Releases](../../releases)** 页面，按你的显卡下载对应单文件（均约 0.7 MB）：
    - **A 卡用户** → 下载 **`Game--_AMD.exe`**
    - **N 卡用户** → 下载 **`Game--_NVIDIA.exe`**
 2. 系统需要已安装 **[.NET 6.0 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/6.0)**（若未安装，双击时 Windows 会自动给出官方下载跳转）。
 3. 右键以管理员身份运行（或在设置中开启计划任务静默自启），即可在托盘常驻并自动识别 Steam / WeGame / 自定义添加的游戏。
 
-### 方式二：自己从源码编译
+### 方式三：自己从源码编译
 需要 Windows 10/11 + [.NET 6.0 SDK](https://dotnet.microsoft.com/download/dotnet/6.0)：
 
 ```powershell
