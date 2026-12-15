@@ -1,0 +1,2120 @@
+<Window x:Class="FullThrottleGameMode.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:FullThrottleGameMode"
+        Title="Game-- v3.0"
+        Width="1190" Height="845" MinWidth="1040" MinHeight="690"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BrushCanvas}"
+        Foreground="{DynamicResource BrushTextPrimary}"
+        FontFamily="SF Pro Display, Source Han Sans SC, HarmonyOS Sans SC, Microsoft YaHei UI, Segoe UI Variable Display, Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <Grid x:Name="RootLayoutGrid" Background="{DynamicResource BrushCanvas}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Seamless 220ms Liquid Crossfade Veil for Light/Dark & Clear/Tinted Transitions -->
+        <Image x:Name="ThemeCrossfadeOverlay" Grid.ColumnSpan="2" Panel.ZIndex="200"
+               Stretch="Fill" IsHitTestVisible="False" Visibility="Collapsed"/>
+
+        <!-- ========================================================================= -->
+        <!-- LEFT EDGE-TO-EDGE iOS 27 / macOS 27 TRANSLUCENT SIDEBAR                   -->
+        <!-- WWDC26: Edge-to-edge glass rail + Colorful squircle icons + Gliding Pill  -->
+        <!-- ========================================================================= -->
+        <Border Grid.Column="0" Background="{DynamicResource BrushSidebar}"
+                BorderBrush="{DynamicResource BrushSeparator}" BorderThickness="0,0,1,0" Padding="14,18,14,14">
+            <DockPanel LastChildFill="True">
+
+                <!-- 1. iOS 27 Multi-Layer Glass App Icon + Title -->
+                <StackPanel DockPanel.Dock="Top" Margin="4,0,4,16">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Layered iOS 27 Glass App Icon (Outer Dark Edge + Optical Blue Gradient + Specular Rim) -->
+                        <Border Width="38" Height="38" CornerRadius="11" BorderBrush="#26000000" BorderThickness="1" Margin="0,0,11,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0.2,1">
+                                    <GradientStop Color="#2BA6FF" Offset="0.0"/>
+                                    <GradientStop Color="#0088FF" Offset="0.52"/>
+                                    <GradientStop Color="#0066D6" Offset="1.0"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border CornerRadius="10" BorderThickness="1">
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#99FFFFFF" Offset="0.0"/>
+                                        <GradientStop Color="#14FFFFFF" Offset="0.5"/>
+                                        <GradientStop Color="#44FFFFFF" Offset="1.0"/>
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
+                                <Path Width="17" Height="17" Stretch="Uniform" Fill="#FFFFFF"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Data="{StaticResource IconBolt}"/>
+                            </Border>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Game--" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                <Border Background="{DynamicResource BrushGlassChrome}" BorderBrush="{DynamicResource BrushGlassOuterEdge}"
+                                        BorderThickness="1" CornerRadius="9" Padding="6.5,1" Margin="7,1,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="v3.0" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushCobalt}"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="游戏减负与双档满血工作台" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" Margin="0,1.5,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Live Breathing Liquid Glass Status Capsule -->
+                    <Border x:Name="SidebarRadarCard" Background="{DynamicResource BrushGlassChrome}"
+                            BorderBrush="{DynamicResource BrushGlassOuterEdge}" BorderThickness="1"
+                            CornerRadius="16" Margin="0,14,0,0">
+                        <Border BorderBrush="{DynamicResource BrushGlassSpecularRim}" BorderThickness="1" CornerRadius="15" Padding="11,9.5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Grid Grid.Column="0" Width="20" Height="20" Margin="0,0,9,0" VerticalAlignment="Center">
+                                    <Ellipse x:Name="RadarPulseRing" Width="18" Height="18" Fill="{DynamicResource BrushCobalt}" Opacity="0.22"
+                                             RenderTransformOrigin="0.5,0.5">
+                                        <Ellipse.RenderTransform>
+                                            <ScaleTransform x:Name="RadarPulseScale" ScaleX="1" ScaleY="1"/>
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+                                    <Ellipse x:Name="StatusDot" Width="8.5" Height="8.5" Fill="{DynamicResource BrushCobalt}"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtSidebarStateTitle" Text="待机护航已就绪"
+                                               FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="TxtSidebarStateSub" Text="进列表游戏自动触发"
+                                               FontSize="11" Foreground="{DynamicResource BrushTextMuted}"
+                                               Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Border>
+                </StackPanel>
+
+                <!-- 3. Bottom iOS 27 Glass Utility Dock (Admin + Theme + WWDC26 Glass Clarity + Hide) -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="2,10,2,0">
+                    <Button x:Name="BtnElevate" Style="{StaticResource TactileSecondaryButton}"
+                            HorizontalContentAlignment="Stretch" Padding="10,6.5" Margin="0,0,0,8"
+                            Click="BtnElevate_Click"
+                            ToolTip="管理员权限用于部分调度、计时器和桌面恢复功能">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Path x:Name="IconElevatePath" Width="13" Height="13" Stretch="Uniform" Fill="Transparent"
+                                  Stroke="{DynamicResource BrushEmerald}" StrokeThickness="1.9"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Data="{StaticResource IconShield}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtElevateLabel" Text="以管理员权限重启" FontSize="11.5" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- iOS 27 Symmetric 3-Slot Utility Dock: Dark/Light + Glass Clarity (Clear/Tinted) + Tray -->
+                    <Border Background="{DynamicResource BrushWell}" BorderBrush="{DynamicResource BrushSeparator}" BorderThickness="1" CornerRadius="16" Padding="3">
+                        <UniformGrid Columns="3">
+                            <Border x:Name="ThemeActivePill" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="13">
+                                <Button x:Name="BtnToggleTheme" Style="{StaticResource TactileGhostButton}" Height="30" Padding="4,0"
+                                        Click="BtnToggleTheme_Click" ToolTip="在 iOS 27 浅色液态玻璃与深色 OLED 外观之间切换">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Path x:Name="IconThemePath" Width="12" Height="12" Stretch="Uniform" Fill="Transparent"
+                                              Stroke="{DynamicResource BrushTextSecondary}" StrokeThickness="1.8"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                              Data="{StaticResource IconTheme}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtThemeBtn" Text="深色" FontSize="11" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Border>
+                            <Border x:Name="GlassClarityActivePill" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="13" Margin="2,0">
+                                <Button x:Name="BtnToggleGlassClarity" Style="{StaticResource TactileGhostButton}" Height="30" Padding="4,0"
+                                        Click="BtnToggleGlassClarity_Click" ToolTip="iOS 27 玻璃通透度：在「通透玻璃」与「柔雾高对比」之间切换">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Path x:Name="IconGlassPath" Width="12" Height="12" Stretch="Uniform" Fill="Transparent"
+                                              Stroke="{DynamicResource BrushTextSecondary}" StrokeThickness="1.8"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                              Data="{StaticResource IconGlass}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtGlassBtn" Text="通透" FontSize="11" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Border>
+                            <Border Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="13">
+                                <Button Style="{StaticResource TactileGhostButton}" Height="30" Padding="4,0"
+                                        Click="BtnHideToTray_Click" ToolTip="隐藏到系统托盘，暂停界面重绘以降低占用">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Path Width="12" Height="12" Stretch="Uniform" Fill="Transparent"
+                                              Stroke="{DynamicResource BrushTextSecondary}" StrokeThickness="1.8"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                              Data="{StaticResource IconTray}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="收起" FontSize="11" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Border>
+                        </UniformGrid>
+                    </Border>
+
+                    <TextBlock x:Name="TxtSidebarVersionFooter" Text="Game-- v3.0 · 全程 0 显存渲染"
+                               FontSize="10.5" Foreground="{DynamicResource BrushTextMuted}"
+                               HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+
+                <!-- 2. Navigation Rail: Dual-Layer Gliding Hover Lens + Elastic Liquid Glass Active Pill + Vertical Scrub -->
+                <Grid x:Name="NavRailGrid" VerticalAlignment="Top" Background="Transparent"
+                      MouseMove="NavRail_MouseMove" MouseLeave="NavRail_MouseLeave"
+                      PreviewMouseLeftButtonDown="NavRail_MouseDown" PreviewMouseLeftButtonUp="NavRail_MouseUp">
+                    <!-- Continuous Gliding Frosted Hover Lens -->
+                    <Border x:Name="NavHoverLens" Height="40" CornerRadius="13"
+                            Background="{DynamicResource BrushWell}" Opacity="0"
+                            VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="0">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="NavHoverSlide" Y="2"/>
+                        </Border.RenderTransform>
+                    </Border>
+
+                    <!-- Elastic Velocity-Stretching Liquid Glass Selection Pill -->
+                    <Border x:Name="NavGlassIndicator" Height="40" CornerRadius="13"
+                            Background="{DynamicResource BrushGlassPillActive}"
+                            BorderBrush="{DynamicResource BrushGlassOuterEdge}" BorderThickness="1"
+                            VerticalAlignment="Top" IsHitTestVisible="False" Panel.ZIndex="1"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="8" ShadowDepth="1.5" Direction="270" Color="#000000" Opacity="0.08"/>
+                        </Border.Effect>
+                        <Border.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="NavPillScale" ScaleX="1" ScaleY="1"/>
+                                <TranslateTransform x:Name="NavPillSlide" Y="2"/>
+                            </TransformGroup>
+                        </Border.RenderTransform>
+                        <Border CornerRadius="12" BorderBrush="{DynamicResource BrushGlassSpecularRim}" BorderThickness="1"/>
+                    </Border>
+
+                    <StackPanel x:Name="NavButtonsStack" Panel.ZIndex="2">
+                        <RadioButton x:Name="NavBtn0" Style="{StaticResource SidebarNavButton}" IsChecked="True" Tag="0" Click="NavButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource BrushCobalt}" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                          StrokeThickness="1.85" StrokeLineJoin="Round" Data="{StaticResource IconOverview}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="总览与显存大盘" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavBtn1" Style="{StaticResource SidebarNavButton}" Tag="1" Click="NavButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource BrushIndigo}" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                          StrokeThickness="1.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="{StaticResource IconSliders}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="双模式策略精调" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavBtn2" Style="{StaticResource SidebarNavButton}" Tag="2" Click="NavButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource BrushVermilion}" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                          StrokeThickness="1.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="{StaticResource IconGamepad}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="游戏库与专属档位" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavBtn3" Style="{StaticResource SidebarNavButton}" Tag="3" Click="NavButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource BrushSwitchGreen}" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                          StrokeThickness="1.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="{StaticResource IconShield}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Win11 底层体检" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavBtn4" Style="{StaticResource SidebarNavButton}" Tag="4" Click="NavButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource BrushSlateBar}" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                          StrokeThickness="1.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="{StaticResource IconTerminal}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="实时日志与安全" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavBtn5" Style="{StaticResource SidebarNavButton}" Tag="5" Click="NavButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource BrushAmber}" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                          StrokeThickness="1.95" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="{StaticResource IconChart}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="游玩性能报告" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- ========================================================================= -->
+        <!-- MAIN WORKSPACE AREA (Apple Grouped Canvas + Floating Glass Toolbar)       -->
+        <!-- ========================================================================= -->
+        <Grid Grid.Column="1" Background="{DynamicResource BrushCanvas}" Margin="20,14,16,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Top Apple Large Title + Floating Liquid Glass Capsule Toolbar (Zero-Clip Grid) -->
+            <Grid Grid.Row="0" Margin="0,0,6,11">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Row 0 Left: Non-clipping Large Title + Responsive Status Pill -->
+                <Grid Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TxtPageHeader" Grid.Column="0" Text="总览与显存用量" FontSize="21" FontWeight="Bold"
+                               Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" MaxWidth="220"/>
+                    <Border x:Name="TopActiveModeBadge" Grid.Column="1" HorizontalAlignment="Left"
+                            Background="{DynamicResource BrushCobaltSoft}"
+                            BorderBrush="{DynamicResource BrushCobaltBorder}" BorderThickness="1"
+                            CornerRadius="12" Padding="10,3" Margin="10,2,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtModeStatus" Text="待机监控 · 2077 预设 PS5 极限"
+                                   FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushCobalt}"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </Border>
+                </Grid>
+
+                <!-- Row 0 Right: Seamless iOS 27 Floating Liquid Glass Capsule Toolbar with Sliding Glass Hover Droplet -->
+                <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource BrushGlassChrome}"
+                        BorderBrush="{DynamicResource BrushGlassOuterEdge}" BorderThickness="1"
+                        CornerRadius="22" VerticalAlignment="Center">
+                    <Border BorderBrush="{DynamicResource BrushGlassSpecularRim}" BorderThickness="1" CornerRadius="21" Padding="4,3.5">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Grid x:Name="ToolbarLeftCluster" MouseLeave="ToolbarLeftCluster_MouseLeave" Margin="0,0,4,0">
+                                <!-- Gliding Frosted Glass Hover Droplet between Cleanup & Normal Mode -->
+                                <Border x:Name="ToolbarHoverPill" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                                        Width="86" CornerRadius="17" Background="{DynamicResource BrushWell}"
+                                        Opacity="0" IsHitTestVisible="False" Panel.ZIndex="0">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform x:Name="ToolbarHoverX" X="0"/>
+                                    </Border.RenderTransform>
+                                </Border>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Panel.ZIndex="1">
+                                    <Button x:Name="BtnPurgeRam" Style="{StaticResource ToolbarCapsuleButton}" Padding="10,6"
+                                            Background="Transparent" MouseEnter="ToolbarClusterBtn_MouseEnter"
+                                            Click="BtnPurgeRam_Click" ToolTip="清退无窗口 Windows 系统驻留进程、重置 ≥120MB 膨胀后台 GPU 渲染缓存并释放 Standby 备用内存">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="{DynamicResource BrushTextPrimary}"
+                                                  StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  Data="{StaticResource IconBroom}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="清理显存" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Rectangle Width="1" Height="16" Fill="{DynamicResource BrushSeparator}" Margin="3,0"/>
+
+                                    <Button x:Name="BtnManualBoost" Style="{StaticResource ToolbarCapsuleButton}" Padding="10,6"
+                                            Background="Transparent" MouseEnter="ToolbarClusterBtn_MouseEnter"
+                                            Click="BtnManualBoost_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="11.5" Height="11.5" Stretch="Uniform" Fill="{DynamicResource BrushCobalt}"
+                                                  Data="{StaticResource IconBolt}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtBtnManualNormal" Text="开启普通模式" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <Button x:Name="BtnManualExtreme" Style="{StaticResource TactileVermilionButton}" Padding="13,6"
+                                    Click="BtnManualExtreme_Click"
+                                    ToolTip="按策略暂退录屏、面板与部分后台，整理 GPU 子进程，退游戏按账本恢复">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Width="13.5" Height="13.5" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF" StrokeThickness="1.85"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          Data="{StaticResource IconConsole}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtBtnManualExtreme" Text="开启 PS5 极限模式" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Border>
+
+                <!-- Row 1 Full-Width Subtitle -->
+                <TextBlock x:Name="TxtPageSubheader" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                           Text="实时查看混合核频率、显卡功耗与显存用量；收起托盘后降低界面占用"
+                           FontSize="12" Foreground="{DynamicResource BrushTextMuted}" Margin="1,4,0,0"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
+
+            <!-- Floating iOS 27 Obsidian Liquid Glass Toast Pill (Dynamic Island Spring Pop-In!) -->
+            <Border x:Name="InlineToastCard" Grid.Row="0" Grid.RowSpan="2"
+                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18" Panel.ZIndex="99"
+                    Background="#F208090C" BorderThickness="1" CornerRadius="19" Opacity="0" IsHitTestVisible="False"
+                    RenderTransformOrigin="0.5,1.0">
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#48FFFFFF" Offset="0.0"/>
+                        <GradientStop Color="#16FFFFFF" Offset="0.5"/>
+                        <GradientStop Color="#0DFFFFFF" Offset="1.0"/>
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.24"/>
+                </Border.Effect>
+                <Border.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="InlineToastScale" ScaleX="0.88" ScaleY="0.88"/>
+                        <TranslateTransform x:Name="InlineToastSlide" Y="18"/>
+                    </TransformGroup>
+                </Border.RenderTransform>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,8">
+                    <Path x:Name="IconInlineToast" Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#30D158" StrokeThickness="2.2"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Data="{StaticResource IconCheck}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtInlineToast" Text="操作已完成" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF"
+                               MaxWidth="520" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ========================================================================= -->
+            <!-- PAGE HOST WITH DIRECTION-AWARE SPATIAL GLIDE + DEPTH SCALE TRANSITION     -->
+            <!-- ========================================================================= -->
+            <Grid x:Name="PageHostGrid" Grid.Row="1" RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="PageScaleTransform" ScaleX="1" ScaleY="1"/>
+                        <TranslateTransform x:Name="PageSlideTransform" Y="0"/>
+                    </TransformGroup>
+                </Grid.RenderTransform>
+
+                <!-- ===================================================================== -->
+                <!-- PAGE 0: OVERVIEW & VRAM SPECTRUM COCKPIT                         -->
+                <!-- ===================================================================== -->
+                <ScrollViewer x:Name="Page0" Visibility="Visible" VerticalScrollBarVisibility="Auto" local:LiquidGlass.SmoothScroll="True">
+                    <StackPanel Margin="0,0,8,6">
+                        <!-- Row A: Asymmetric 1.38 : 1 Mode Switcher + PS5 VRAM Budget Estimator -->
+                        <Grid Margin="0,0,0,9">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.38*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="1*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Left: Authentic Apple iOS 27 Capsule Segmented Mode Switcher -->
+                            <Border Grid.Column="0" Style="{StaticResource WorkbenchCard}" Padding="16,13">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,9">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="全局默认游戏档位"
+                                                   FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"
+                                                   VerticalAlignment="Center" Margin="0,0,8,0" TextTrimming="CharacterEllipsis"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock x:Name="TxtSessionStats" Text="本次运行护航 0 次"
+                                                       FontSize="11.5" Foreground="{DynamicResource BrushTextMuted}"
+                                                       VerticalAlignment="Center" Margin="0,0,8,0" Typography.NumeralAlignment="Tabular"/>
+                                            <Button x:Name="BtnPreviewBanner" Style="{StaticResource TactileGhostButton}" Padding="8,3"
+                                                    Click="BtnPreviewBanner_Click" ToolTip="在屏幕顶部演示 iOS 27 灵动岛进退游戏过场动画">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Width="11.5" Height="11.5" Stretch="Uniform" Fill="{DynamicResource BrushCobalt}"
+                                                          Data="{StaticResource IconSpark}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="预览灵动岛" FontSize="11.5" Foreground="{DynamicResource BrushCobalt}"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Authentic Apple iOS 27 Interactive Liquid Glass Segmented Control (Lift + 1:1 Drag + Rubber-Band + Velocity Stretch!) -->
+                                    <Border x:Name="ModeSegmentOuter" Background="{DynamicResource BrushWell}" BorderBrush="{DynamicResource BrushSeparator}" BorderThickness="1"
+                                            CornerRadius="20" Padding="3" Height="40" Cursor="Hand"
+                                            SizeChanged="ModeSegmentGrid_SizeChanged"
+                                            PreviewMouseLeftButtonDown="ModeSegment_MouseDown"
+                                            PreviewMouseMove="ModeSegment_MouseMove"
+                                            PreviewMouseLeftButtonUp="ModeSegment_MouseUp"
+                                            LostMouseCapture="ModeSegment_LostCapture">
+                                        <Grid x:Name="ModeSegmentInnerGrid">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Gliding Elevated Frosted Glass Droplet Thumb with Liquid Surface-Tension Stretch -->
+                                            <Border x:Name="ModeSegmentThumb" Grid.Column="0"
+                                                    Background="{DynamicResource BrushGlassPillActive}"
+                                                    BorderBrush="{DynamicResource BrushGlassOuterEdge}" BorderThickness="0.8"
+                                                    CornerRadius="17" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                                                <Border.Effect>
+                                                    <DropShadowEffect BlurRadius="7" ShadowDepth="1.5" Direction="270" Color="#000000" Opacity="0.11"/>
+                                                </Border.Effect>
+                                                <Border.RenderTransform>
+                                                    <TransformGroup>
+                                                        <ScaleTransform x:Name="ModeThumbScale" ScaleX="1" ScaleY="1"/>
+                                                        <TranslateTransform x:Name="ModeThumbTranslate" X="0"/>
+                                                    </TransformGroup>
+                                                </Border.RenderTransform>
+                                                <Border CornerRadius="16" BorderBrush="{DynamicResource BrushGlassSpecularRim}" BorderThickness="0,1,0,0"/>
+                                            </Border>
+
+                                            <Button x:Name="SegBtnNormal" Grid.Column="0" Background="Transparent" BorderThickness="0"
+                                                    Cursor="Hand" Click="BtnSelectNormalMode_Click">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="Transparent" Padding="8,0">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path x:Name="SegNormalIcon" Width="11.5" Height="11.5" Stretch="Uniform"
+                                                          Fill="{DynamicResource BrushCobalt}" Data="{StaticResource IconBolt}"
+                                                          Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="SegNormalLabel" Text="普通模式（保桌面 · 零杀）"
+                                                               FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                </StackPanel>
+                                            </Button>
+
+                                            <Button x:Name="SegBtnExtreme" Grid.Column="1" Background="Transparent" BorderThickness="0"
+                                                    Cursor="Hand" Click="BtnSelectExtremeMode_Click">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="Transparent" Padding="8,0">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path x:Name="SegExtremeIcon" Width="12.5" Height="12.5" Stretch="Uniform" Fill="Transparent"
+                                                          Stroke="{DynamicResource BrushTextSecondary}" StrokeThickness="1.8"
+                                                          Data="{StaticResource IconConsole}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="SegExtremeLabel" Text="PS5 极限主机（显存优先）"
+                                                               FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+
+                                    <TextBlock x:Name="TxtModeProfileDesc" TextWrapping="Wrap" FontSize="11.5" LineHeight="17"
+                                               Foreground="{DynamicResource BrushTextSecondary}" Margin="2,8,0,0"
+                                               Text="默认普通模式：保留全部桌面窗口布局，冻结闲置软件并优先释放游戏显存；单款游戏可在「游戏库与档位」独立指定 PS5 极限模式。"/>
+                                    <TextBlock x:Name="TxtTopologySub" FontSize="11" Foreground="{DynamicResource BrushTextMuted}"
+                                               Margin="2,4,0,0" Text="正在识别 CPU 混合核拓扑..."/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Right: PS5 VRAM Budget & DWM Concentric Card -->
+                            <Border Grid.Column="2" Style="{StaticResource WorkbenchCard}" Padding="16,13">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="PS5 模式预计可用显存" ToolTip="当前空闲加游戏已占用，再加已识别可整理后台的 85%（按实测后台回收率校准，不虚构 DWM 节省量）。" FontSize="13" FontWeight="Bold"
+                                                   Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center"/>
+                                        <Border x:Name="Ps5TargetTag" Grid.Column="1" Background="{DynamicResource BrushVermilionSoft}"
+                                                BorderBrush="{DynamicResource BrushVermilionBorder}" BorderThickness="1"
+                                                CornerRadius="10" Padding="8,1.5">
+                                            <TextBlock Text="实盘校准" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource BrushVermilion}"/>
+                                        </Border>
+                                    </Grid>
+
+                                    <Grid Margin="0,5,0,7">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="TxtEstPs5AvailGb" Grid.Column="0" Text="--.- GB"
+                                                   Typography.NumeralAlignment="Tabular"
+                                                   FontSize="26" FontWeight="Bold" Foreground="{DynamicResource BrushCobalt}"/>
+                                        <TextBlock x:Name="TxtTotalVramCap" Grid.Column="1" Text=" / 总容量待确认"
+                                                   FontSize="12" Foreground="{DynamicResource BrushTextMuted}"
+                                                   VerticalAlignment="Bottom" Margin="4,0,0,4" TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+
+                                    <!-- Concentric Inner Well (Radius 13 = 20 - 7) -->
+                                    <Border x:Name="DwmHealthCard" Background="{DynamicResource BrushWell}"
+                                            CornerRadius="13" Padding="11,7">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                <TextBlock x:Name="TxtDwmStatusTitle" Text="DWM 合成器：检测中..."
+                                                           FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock x:Name="TxtDwmStatusSub" Text="清理系统浮层 · 深度重置"
+                                                           FontSize="10.5" Foreground="{DynamicResource BrushTextMuted}"
+                                                           Margin="0,1.5,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <Button x:Name="BtnWashDwm" Grid.Column="1"
+                                                    Style="{StaticResource TactileSecondaryButton}"
+                                                    Padding="10,4" FontSize="11.5" VerticalAlignment="Center"
+                                                    Click="BtnWashDwm_Click"
+                                                    ToolTip="清退无窗口系统浮层；桌面无游戏且管理员权限下当 DWM ≥ 800MB 时安全刷新合成器释放泄漏显存">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Width="11" Height="11" Stretch="Uniform" Fill="Transparent"
+                                                          Stroke="{DynamicResource BrushTextPrimary}"
+                                                          StrokeThickness="1.8" Data="{StaticResource IconRefresh}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="清洗 DWM"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Row B: iOS Settings Storage-Bar Style Real-Time VRAM Spectrum -->
+                        <Border Style="{StaticResource WorkbenchCard}" Padding="16,11" Margin="0,0,0,9">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True" Margin="0,0,0,8">
+                                    <TextBlock x:Name="TxtVramSpectrumSummary" DockPanel.Dock="Right" Text="已用 0.00 / 16.0 GB · 当前空闲 16.00 GB"
+                                               Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" Margin="10,0,0,0"
+                                               FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                    <TextBlock Text="独占显存实时分布" FontSize="13.5" FontWeight="Bold"
+                                               Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                </DockPanel>
+
+                                <!-- Apple Storage-Bar Pill Track with Interactive Hover Segment Highlighting -->
+                                <Border x:Name="VramSpectrumTrack" Height="14" CornerRadius="7"
+                                        Background="{DynamicResource BrushWell}" BorderBrush="{DynamicResource BrushSeparator}"
+                                        BorderThickness="1" ClipToBounds="True"
+                                        SizeChanged="VramSpectrumTrack_SizeChanged">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border x:Name="SegVramGame" Width="0" CornerRadius="3" Background="{DynamicResource BrushCobalt}"
+                                                Cursor="Hand" Tag="0" MouseEnter="VramBucket_MouseEnter" MouseLeave="VramBucket_MouseLeave"
+                                                ToolTip="当前目标游戏独占显存"/>
+                                        <Border x:Name="SegVramSys" Width="0" CornerRadius="3" Background="{DynamicResource BrushSlateBar}"
+                                                Cursor="Hand" Tag="1" MouseEnter="VramBucket_MouseEnter" MouseLeave="VramBucket_MouseLeave"
+                                                ToolTip="纯 Windows 系统内核与 DWM 桌面窗口合成器 (dwm.exe / csrss.exe)"/>
+                                        <Border x:Name="SegVramOther" Width="0" CornerRadius="3" Background="{DynamicResource BrushAmber}"
+                                                Cursor="Hand" Tag="2" MouseEnter="VramBucket_MouseEnter" MouseLeave="VramBucket_MouseLeave"
+                                                ToolTip="红线受保护常驻程序（如 Clash 代理界面、输入法、反作弊或语音软件，严禁强杀）"/>
+                                        <Border x:Name="SegVramReclaim" Width="0" CornerRadius="3" Background="{DynamicResource BrushVermilion}"
+                                                Cursor="Hand" Tag="3" MouseEnter="VramBucket_MouseEnter" MouseLeave="VramBucket_MouseLeave"
+                                                ToolTip="可整理第三方后台应用与启动器（如浏览器、AI、壁纸、录屏、游戏启动器等）"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 5-Bucket Natural-Width Circular Dot Legend (Cross-Highlighted on Hover!) -->
+                                <WrapPanel Orientation="Horizontal" Margin="0,8,0,4">
+                                    <StackPanel x:Name="LegendItemGame" Orientation="Horizontal" Margin="0,0,18,3" Cursor="Hand"
+                                                Tag="0" MouseEnter="VramBucket_MouseEnter" MouseLeave="VramBucket_MouseLeave">
+                                        <Ellipse Width="8.5" Height="8.5" Fill="{DynamicResource BrushCobalt}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtLegendGame" Text="游戏独占 -- MB" FontSize="11"
+                                                   Foreground="{DynamicResource BrushTextSecondary}"/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="LegendItemSys" Orientation="Horizontal" Margin="0,0,18,3" Cursor="Hand"
+                                                Tag="1" MouseEnter="VramBucket_MouseEnter" MouseLeave="VramBucket_MouseLeave">
+                                        <Ellipse Width="8.5" Height="8.5" Fill="{DynamicResource BrushSlateBar}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtLegendSys" Text="系统与DWM -- MB" FontSize="11"
+                                                   Foreground="{DynamicResource BrushTextSecondary}"/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="LegendItemOther" Orientation="Horizontal" Margin="0,0,18,3" Cursor="Hand"
+                                                Tag="2" MouseEnter="VramBucket_MouseEnter" MouseLeave="VramBucket_MouseLeave">
+                                        <Ellipse Width="8.5" Height="8.5" Fill="{DynamicResource BrushAmber}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtLegendOther" Text="保护常驻 -- MB" FontSize="11"
+                                                   Foreground="{DynamicResource BrushTextSecondary}"/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="LegendItemReclaim" Orientation="Horizontal" Margin="0,0,18,3" Cursor="Hand"
+                                                Tag="3" MouseEnter="VramBucket_MouseEnter" MouseLeave="VramBucket_MouseLeave">
+                                        <Ellipse Width="8.5" Height="8.5" Fill="{DynamicResource BrushVermilion}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtLegendReclaim" Text="可整理后台 -- MB" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource BrushVermilion}"/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="LegendItemFree" Orientation="Horizontal" Margin="0,0,0,3">
+                                        <Ellipse Width="8.5" Height="8.5" Fill="{DynamicResource BrushBorderStrong}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtLegendFree" Text="当前空闲 -- MB" FontSize="11"
+                                                   Foreground="{DynamicResource BrushTextSecondary}"/>
+                                    </StackPanel>
+                                </WrapPanel>
+
+                                <!-- Top Live VRAM Consumers Capsule Strip -->
+                                <Border BorderBrush="{DynamicResource BrushSeparator}" BorderThickness="0,1,0,0" Padding="0,7,0,0">
+                                    <DockPanel>
+                                        <TextBlock Text="实时显存大户：" FontSize="11.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <ItemsControl x:Name="ListTopVramPills">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{DynamicResource BrushWell}" CornerRadius="10"
+                                                            Padding="8.5,2.5" Margin="0,1.5,6,1.5">
+                                                        <TextBlock Text="{Binding}"
+                                                                   Typography.NumeralAlignment="Tabular"
+                                                                   FontSize="11" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Row C: 2x2 Apple Health / Activity Telemetry Cards (100% Above The Fold!) -->
+                        <UniformGrid Columns="2" Rows="2">
+                            <!-- Card 1: CPU + Live Sparkline -->
+                            <Border Style="{StaticResource WorkbenchCard}" Padding="16,12" Margin="0,0,6,9">
+                                <StackPanel>
+                                    <DockPanel LastChildFill="True">
+                                        <Border DockPanel.Dock="Right" Background="{DynamicResource BrushCobaltSoft}" CornerRadius="11" Padding="10,2.5" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock x:Name="TxtCpuLoad" Text="0%" FontSize="11.5" FontWeight="Bold"
+                                                       Foreground="{DynamicResource BrushCobalt}"/>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource BrushCobalt}" Margin="0,0,8,0">
+                                                <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                      Data="{StaticResource IconCpu}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="CPU 性能核实时频率" FontSize="13" FontWeight="Bold"
+                                                       Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <Grid Margin="0,6,0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.85*"/>
+                                            <ColumnDefinition Width="0.78*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock x:Name="TxtCpuClock" Text="-- GHz"
+                                                       Typography.NumeralAlignment="Tabular"
+                                                       FontSize="26" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                            <TextBlock x:Name="TxtCpuName" Text="检测中..." FontSize="11"
+                                                       Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                        </StackPanel>
+
+                                        <Canvas x:Name="CpuSparkCanvas" Grid.Column="1" Height="38" Margin="4,2,0,0" ClipToBounds="True">
+                                            <Polygon x:Name="CpuSparkFill" Fill="{DynamicResource BrushCobaltSoft}"/>
+                                            <Polyline x:Name="CpuSparkLine" Stroke="{DynamicResource BrushCobalt}" StrokeThickness="2"
+                                                      StrokeLineJoin="Round"/>
+                                        </Canvas>
+                                    </Grid>
+
+                                    <TextBlock x:Name="TxtTopHog" Text="后台负载平稳（无偷核进程）" FontSize="11.5"
+                                               Foreground="{DynamicResource BrushEmerald}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Card 2: GPU + Live Wattage Sparkline -->
+                            <Border Style="{StaticResource WorkbenchCard}" Padding="16,12" Margin="6,0,0,9">
+                                <StackPanel>
+                                    <DockPanel LastChildFill="True">
+                                        <Border DockPanel.Dock="Right" Background="{DynamicResource BrushWell}" CornerRadius="11" Padding="10,2.5" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock x:Name="TxtGpuTemp" Text="00°C / 热点 00°C" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BrushTextSecondary}"/>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource BrushVermilion}" Margin="0,0,8,0">
+                                                <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      Data="{StaticResource IconGpu}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="GPU 独显功耗与核心频率" FontSize="13" FontWeight="Bold"
+                                                       Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <Grid Margin="0,6,0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.85*"/>
+                                            <ColumnDefinition Width="0.78*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                                <TextBlock x:Name="TxtGpuPower" Text="-- W"
+                                                           Typography.NumeralAlignment="Tabular"
+                                                           FontSize="26" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                <TextBlock x:Name="TxtGpuClock" Text="  -- MHz"
+                                                           Typography.NumeralAlignment="Tabular"
+                                                           FontSize="12.5" Foreground="{DynamicResource BrushTextMuted}"
+                                                           VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="TxtGpuActivity" Text="显存 -- / -- GB · 活动率 --%"
+                                                       FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                        </StackPanel>
+
+                                        <Canvas x:Name="GpuSparkCanvas" Grid.Column="1" Height="38" Margin="4,2,0,0" ClipToBounds="True">
+                                            <Polygon x:Name="GpuSparkFill" Fill="{DynamicResource BrushVermilionSoft}"/>
+                                            <Polyline x:Name="GpuSparkLine" Stroke="{DynamicResource BrushVermilion}" StrokeThickness="2"
+                                                      StrokeLineJoin="Round"/>
+                                        </Canvas>
+                                    </Grid>
+
+                                    <TextBlock x:Name="TxtAmdOc" Text="硬件调优状态读取中..." FontSize="11.5"
+                                               Foreground="{DynamicResource BrushCobalt}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Card 3: Physical Memory & 0.5ms Timer -->
+                            <Border Style="{StaticResource WorkbenchCard}" Padding="16,12" Margin="0,0,6,0">
+                                <StackPanel>
+                                    <DockPanel LastChildFill="True">
+                                        <Border x:Name="TimerBadge" DockPanel.Dock="Right" Background="{DynamicResource BrushEmeraldSoft}" CornerRadius="11" Padding="10,2.5" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock x:Name="TxtTimerRes" Text="0.500 ms" FontSize="11.5" FontWeight="Bold"
+                                                       Foreground="{DynamicResource BrushEmerald}"/>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource BrushIndigo}" Margin="0,0,8,0">
+                                                <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      Data="{StaticResource IconMemory}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="物理内存 &amp; 系统时钟精度" FontSize="13" FontWeight="Bold"
+                                                       Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <TextBlock x:Name="TxtRamUsed" Text="-- / -- GB"
+                                               Typography.NumeralAlignment="Tabular"
+                                               FontSize="25" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,6,0,6"/>
+
+                                    <Border x:Name="RamBarTrack" Height="8" CornerRadius="4" Background="{DynamicResource BrushWell}"
+                                            BorderBrush="{DynamicResource BrushSeparator}" BorderThickness="1" ClipToBounds="True" Margin="0,0,0,6">
+                                        <Border x:Name="RamBarFill" Width="80" HorizontalAlignment="Left" Background="{DynamicResource BrushCobalt}" CornerRadius="3.5"/>
+                                    </Border>
+
+                                    <TextBlock x:Name="TxtRamStandby" Text="空闲 -- GB · Standby 备用缓存 -- GB"
+                                               FontSize="11.5" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="TxtPurgeStat" Text="ISLC 备用内存守卫已就绪"
+                                               FontSize="11" Foreground="{DynamicResource BrushTextMuted}" Margin="0,2.5,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Card 4: Hardware Stability & Anti-Cheat Process Guard -->
+                            <Border Style="{StaticResource WorkbenchCard}" Padding="16,12" Margin="6,0,0,0">
+                                <StackPanel>
+                                    <DockPanel LastChildFill="True">
+                                        <Border DockPanel.Dock="Right" Background="{DynamicResource BrushWell}" CornerRadius="11" Padding="10,2.5" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock x:Name="TxtIsolatedCount" Text="冻结 0 · 限流 0 · 降权 0" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BrushTextSecondary}"/>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource BrushSwitchGreen}" Margin="0,0,8,0">
+                                                <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                                      StrokeThickness="1.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                      Data="{StaticResource IconShield}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="硬件稳定性 &amp; 调度护航" FontSize="13" FontWeight="Bold"
+                                                       Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <TextBlock x:Name="TxtWheaHealth" Text="WHEA 0 报错"
+                                               Typography.NumeralAlignment="Tabular"
+                                               FontSize="25" FontWeight="Bold" Foreground="{DynamicResource BrushEmerald}" Margin="0,6,0,6"/>
+
+                                    <TextBlock x:Name="TxtPowerPlan" Text="当前电源方案：检测中..."
+                                               FontSize="11.5" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="TxtWuWaHint" Text="进程保护名单 · 持久化恢复记录 · 异常状态提示"
+                                               FontSize="11" Foreground="{DynamicResource BrushTextMuted}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===================================================================== -->
+                <!-- PAGE 1: DUAL-MODE STRATEGY FINE-TUNING (Strict 2-Col Wrapped Rows)    -->
+                <!-- ===================================================================== -->
+                <ScrollViewer x:Name="Page1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" local:LiquidGlass.SmoothScroll="True">
+                    <Grid Margin="0,0,8,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left Column: PS5 Console Extreme switches + Overlay/Animation switches -->
+                        <StackPanel Grid.Column="0">
+                            <Border Style="{StaticResource WorkbenchCard}" Padding="16,14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="PS5 极限主机模式专属清场项" FontSize="14" FontWeight="Bold"
+                                                   Foreground="{DynamicResource BrushVermilion}"/>
+                                        <TextBlock Grid.Column="1" Text="退游戏按账本恢复" FontSize="11.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <WrapPanel Orientation="Horizontal">
+                                                <TextBlock Text="深度榨干透明合成与驻留显存" FontSize="12.5" FontWeight="SemiBold"/>
+                                                <Border Background="{DynamicResource BrushVermilionSoft}" CornerRadius="9" Padding="6.5,1.5" Margin="6,1,0,0">
+                                                    <TextBlock Text="v2.2 重点升级" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushVermilion}"/>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="临时关 Win11 全局毛玻璃缓冲与 TranslucentTB，彻底清退无窗截图/相册/小组件/搜索宿主，退游戏自动恢复" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkExtremeWindowsVram" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <WrapPanel Orientation="Horizontal">
+                                                <TextBlock Text="彻底停用 AMD 桌面录制与 ReLive 录屏" FontSize="12.5" FontWeight="SemiBold"/>
+                                                <Border Background="{DynamicResource BrushVermilionSoft}" CornerRadius="9" Padding="6.5,1.5" Margin="6,1,0,0">
+                                                    <TextBlock Text="按采样确认" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushVermilion}"/>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="通过官方 DVRSafeExit 安全停用录屏缓冲，退游戏自动恢复原设置" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkExtremeAmdDvr" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <WrapPanel Orientation="Horizontal">
+                                                <TextBlock Text="暂退 AMD 控制面板界面进程" FontSize="12.5" FontWeight="SemiBold"/>
+                                                <Border Background="{DynamicResource BrushVermilionSoft}" CornerRadius="9" Padding="6.5,1.5" Margin="6,1,0,0">
+                                                    <TextBlock Text="超频独立生效" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushVermilion}"/>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="暂退面板以降低后台显存占用，游戏超频由 ADLX 底层独立保持，退游戏自动重启面板并切回正常静音档" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkExtremeCloseRadeonPanel" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <WrapPanel Orientation="Horizontal">
+                                                <TextBlock Text="冻结与重建浏览器与 AI 的 GPU 渲染子进程" FontSize="12.5" FontWeight="SemiBold"/>
+                                                <Border Background="{DynamicResource BrushVermilionSoft}" CornerRadius="9" Padding="6.5,1.5" Margin="6,1,0,0">
+                                                    <TextBlock Text="以降低占用" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushVermilion}"/>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="保留主进程；GPU 子进程重建设有防降级频次锁" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkExtremeResetGpuChild" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <WrapPanel Orientation="Horizontal">
+                                                <TextBlock Text="进真实游戏暂退桌面任务栏外壳 (Explorer)" FontSize="12.5" FontWeight="SemiBold"/>
+                                                <Border Background="{DynamicResource BrushVermilionSoft}" CornerRadius="9" Padding="6.5,1.5" Margin="6,1,0,0">
+                                                    <TextBlock Text="按采样确认" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushVermilion}"/>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="定期检查崩溃采集器，退游戏尝试以普通用户权限恢复桌面" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkExtremeSuspendExplorer" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="暂退桌面透明整理工具（如 StageDeck）" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="释放第三方桌面玻璃合成缓存，未安装则自动跳过，退游戏自动重启" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkExtremeStageDeck" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="暂退微信与小程序渲染进程" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="退游戏自动以普通权限拉起微信" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkExtremeCloseWeixin" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="暂退音乐软件（Spotify / 网易云 / QQ音乐）" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="保留网络代理、Steam、浏览器与核心常驻工具不关" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkExtremeCloseApps" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="暂收后台桌面窗口压缩 DWM 合成缓存" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="记录坐标与最大化层级，退游戏按记录尝试恢复" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkExtremeMinWin" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="暂停 Windows 搜索索引与预读服务 (WSearch / SysMain / BITS)" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="杜绝玩 3A 时后台扫盘引发掉帧，退游戏自动重开服务" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkExtremePauseSvc" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Motion & HUD Card -->
+                            <Border Style="{StaticResource WorkbenchCard}" Padding="16,14">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="通知动画与屏幕浮层" FontSize="14" FontWeight="Bold"
+                                                   Foreground="{DynamicResource BrushCobalt}" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="1" Style="{StaticResource TactileSecondaryButton}" Padding="9,4" FontSize="11.5"
+                                                Click="BtnPreviewBanner_Click">
+                                            <TextBlock Text="演示通知动画"/>
+                                        </Button>
+                                    </Grid>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="进退游戏通知横幅（约 3.2 秒后关闭）" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="激活或退出时显示会话通知与有效采样，鼠标穿透不抢焦点" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkTransitionBanner" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="游戏期间常驻顶部迷你硬件悬浮条（纯软件渲染 0 显存）" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="显示 P 核频率、显卡功耗、热点温度与 WHEA；已有 F8 监控浮层可保持关闭" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkMiniHud" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <WrapPanel Orientation="Horizontal">
+                                                <TextBlock Text="自动挂载左上角 RTSS 监控（按 F8 开关）" FontSize="12.5" FontWeight="SemiBold"/>
+                                                <Border Background="{DynamicResource BrushCobaltSoft}" CornerRadius="9" Padding="6.5,1.5" Margin="6,1,0,0">
+                                                    <TextBlock Text="默认隐藏" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushCobalt}"/>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="普通模式与 PS5 模式均自动生效：进游戏默认隐藏不破坏沉浸感，按 F8 呼出帧率/1% Low/显存占比/功耗/SMBIOS 内存频率，退游戏自动关闭" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkPs5RtssOsd" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Right Column: Hybrid Normal Mode & CPU/Timer Scheduling -->
+                        <StackPanel Grid.Column="2">
+                            <Border Style="{StaticResource WorkbenchCard}" Padding="16,14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="基础监控与普通模式显存/冻结策略" FontSize="14" FontWeight="Bold"
+                                               Foreground="{DynamicResource BrushCobalt}" Margin="0,0,0,10"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="启用自动游戏监控（进列表游戏即触发，退游戏还原）" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="默认仅自动加速「游戏库」中已勾选的游戏" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkAutoBoost" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="自动识别未收录的全屏 3D 游戏（默认关闭）" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="开启后前台独占全屏且内存 >350 MB 的未知游戏也会自动触发" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkAutoUnknown" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <WrapPanel Orientation="Horizontal">
+                                                <TextBlock Text="进游戏自动超频，退游戏切回正常静音档" FontSize="12.5" FontWeight="SemiBold"/>
+                                                <Border Background="{DynamicResource BrushCobaltSoft}" CornerRadius="9" Padding="6.5,1.5" Margin="6,1,0,0">
+                                                    <TextBlock Text="AMD ADLX" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushCobalt}"/>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock x:Name="TxtGpuOcProfileSummary" Text="加载游戏超频档中..." FontSize="11"
+                                                       Typography.NumeralAlignment="Tabular"
+                                                       Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtGpuDesktopProfileSummary" Text="加载正常使用档中..." FontSize="11"
+                                                       Typography.NumeralAlignment="Tabular"
+                                                       Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                            <WrapPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                <Button x:Name="BtnSyncGpuOc" Style="{StaticResource TactileSecondaryButton}" Padding="8,3" FontSize="11" Margin="0,0,6,0"
+                                                        Click="BtnSyncGpuOc_Click" ToolTip="将当前 AMD 驱动里的调优参数同步保存为「进游戏超频档」">
+                                                    <TextBlock Text="读取为游戏档"/>
+                                                </Button>
+                                                <Button x:Name="BtnSyncGpuDesktop" Style="{StaticResource TactileSecondaryButton}" Padding="8,3" FontSize="11" Margin="0,0,6,0"
+                                                        Click="BtnSyncGpuDesktop_Click" ToolTip="将当前 AMD 驱动里的调优参数同步保存为「正常使用静音档」">
+                                                    <TextBlock Text="读取为正常档"/>
+                                                </Button>
+                                                <Button x:Name="BtnResetGpuFactory" Style="{StaticResource TactileSecondaryButton}" Padding="8,3" FontSize="11"
+                                                        Click="BtnResetGpuFactory_Click" ToolTip="立即将显卡切换为设定的正常使用静音节能档">
+                                                    <TextBlock Text="立即切回正常档"/>
+                                                </Button>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkAutoGpuOc" Grid.Column="1" VerticalAlignment="Top" Margin="0,2,0,0" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="进游戏彻底关闭 Wallpaper Engine 动态壁纸释放显存" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="暂退动态壁纸以降低后台占用，退游戏尝试以普通权限重启" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkUnloadWpVram" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="顺手关闭遗留的 Wallpaper Engine 选壁纸浏览窗口" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="关闭选壁纸窗口，减少前端显存占用" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkCloseWpUi" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="普通模式下重置超 120 MB 的 Steam 网页 GPU 子进程" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="不动 Steam 本体、好友和云存档，仅回收商店浏览器泄漏显存" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkResetSteamGpu" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="冻结闲置后台软件以降低资源占用" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="保留主进程，退游戏按进程身份尝试解冻" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkFreezeBg" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="切回冻结软件时定期检查并尝试解冻" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="切回浏览器或聊天窗口时尝试恢复后台进程" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkAutoThawFocus" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="赋予游戏最高 GPU 与显存驻留等级 (WDDM High)" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="同时将后台 GPU 进程压至 IDLE + 最低内存驻留等级" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkGpuVramPriority" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="启用后台显存主动让路与运行期显存巡检守卫" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="每 15 秒自动压制新冒出的高显存后台进程" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkReclaimVram" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- CPU, Timer & Memory Card (Clean Title + Muted Subtitle Rhythm, Zero Orphan Wraps!) -->
+                            <Border Style="{StaticResource WorkbenchCard}" Padding="16,14">
+                                <StackPanel>
+                                    <TextBlock Text="CPU 混合核调度、时钟与内存守卫" FontSize="14" FontWeight="Bold"
+                                               Foreground="{DynamicResource BrushCobalt}" Margin="0,0,0,10"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="切换专属满血电源方案" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="关闭核心休眠、P 核优先调度并停用 PCIe 链路节能" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkPowerPlan" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="锁定 0.500 ms 高精度系统时钟" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="显著收敛 1% Low 帧时间微卡顿抖动，退游戏还原" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkTimer05" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="外科手术狙击后台偷核进程至 E 核" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="仅对实测占用 ≥0.35 核的后台进程隔离至能效核，不误伤正常工具" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkIsolateE" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="对被狙击后台开启 Win11 EcoQoS 效能限流" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="配合 E 核隔离进一步降低后台对游戏 P 核的抢占" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkEcoQoS" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="自动将游戏绑定至高性能独立显卡" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="避免核显或虚拟显示设备抢占渲染首选项" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkGpuBind" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="解除单机游戏进程 EcoQoS 节流" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="防止系统误判限流，反作弊保护名单内的游戏自动跳过" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkGameBoost" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="普通模式下暂停系统搜索与预读服务" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="默认关闭；开启后普通模式也会暂缓 WSearch / SysMain" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkPauseSvc" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="普通模式下暂退桌面透明整理工具（如 StageDeck）" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="默认关闭以保留桌面分组，PS5 极限模式会独立接管" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkSuspendStageDeck" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="普通模式下暂收后台桌面窗口" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="默认关闭以保留原有窗口摆放与分屏坐标" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkMinBgGpu" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="兜底暂停动态壁纸播放" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="仅在关闭「彻底卸载动态壁纸」时作为轻量备选生效" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkPauseWp" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+                                    <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                            <TextBlock Text="ISLC 级 Standby 备用内存智能应急清理" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="内置 5 分钟防抖冷却，仅在空闲内存告急时介入" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkAutoRam" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
+                                    </Grid>
+
+                                    <Border Background="{DynamicResource BrushWell}" CornerRadius="13" Padding="12,8" Margin="0,8,0,0">
+                                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="触发阈值：Standby ≥" FontSize="11.5" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center"/>
+                                            <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushGlassOuterEdge}" BorderThickness="1" CornerRadius="10" Margin="6,0" Padding="4,1">
+                                                <TextBox x:Name="TxtStandbyMb" Width="52" Padding="2,1" FontSize="11.5"
+                                                         HorizontalContentAlignment="Center"
+                                                         Typography.NumeralAlignment="Tabular" Background="Transparent" BorderThickness="0"
+                                                         Foreground="{DynamicResource BrushTextPrimary}"
+                                                         CaretBrush="{DynamicResource BrushCobalt}" SelectionBrush="{DynamicResource BrushCobaltSoft}"
+                                                         Text="8192" LostFocus="OnThresholdChanged"/>
+                                            </Border>
+                                            <TextBlock Text="MB 且 空闲 ≤" FontSize="11.5" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center"/>
+                                            <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushGlassOuterEdge}" BorderThickness="1" CornerRadius="10" Margin="6,0" Padding="4,1">
+                                                <TextBox x:Name="TxtFreeMb" Width="46" Padding="2,1" FontSize="11.5"
+                                                         HorizontalContentAlignment="Center"
+                                                         Typography.NumeralAlignment="Tabular" Background="Transparent" BorderThickness="0"
+                                                         Foreground="{DynamicResource BrushTextPrimary}"
+                                                         CaretBrush="{DynamicResource BrushCobalt}" SelectionBrush="{DynamicResource BrushCobaltSoft}"
+                                                         Text="512" LostFocus="OnThresholdChanged"/>
+                                            </Border>
+                                            <TextBlock Text="MB" FontSize="11.5" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center"/>
+                                        </WrapPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+
+                <!-- ===================================================================== -->
+                <!-- PAGE 2: GAME LIBRARY & PER-GAME INSTANT MODE OVERRIDE                 -->
+                <!-- ===================================================================== -->
+                <DockPanel x:Name="Page2" Visibility="Collapsed" Margin="0,0,6,0">
+                    <!-- Top Search & Add Toolbar -->
+                    <Border DockPanel.Dock="Top" Style="{StaticResource WorkbenchCard}" Padding="14,12" Margin="0,0,2,10">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="175" MaxWidth="270"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Apple iOS 27 Full-Capsule Search Field with Clear Button -->
+                                <Border Grid.Column="0" Background="{DynamicResource BrushWell}" BorderBrush="{DynamicResource BrushSeparator}"
+                                        BorderThickness="1" CornerRadius="18" Padding="12,5,8,5" Margin="0,0,10,0">
+                                    <DockPanel>
+                                        <Path DockPanel.Dock="Left" Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="{DynamicResource BrushTextMuted}"
+                                              StrokeThickness="1.8" Data="{StaticResource IconSearch}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                        <Button x:Name="BtnClearSearch" DockPanel.Dock="Right" Visibility="Collapsed"
+                                                Style="{StaticResource TactileGhostButton}" Width="20" Height="20" Padding="0" Margin="4,0,0,0"
+                                                Click="BtnClearSearch_Click" ToolTip="清空搜索">
+                                            <Path Width="9" Height="9" Stretch="Uniform" Fill="Transparent" Stroke="{DynamicResource BrushTextMuted}"
+                                                  StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="{StaticResource IconClose}"/>
+                                        </Button>
+                                        <Grid>
+                                            <TextBox x:Name="TxtGameSearch" Background="Transparent" BorderThickness="0"
+                                                     Foreground="{DynamicResource BrushTextPrimary}"
+                                                     CaretBrush="{DynamicResource BrushCobalt}" SelectionBrush="{DynamicResource BrushCobaltSoft}"
+                                                     FontSize="12.5" VerticalContentAlignment="Center" TextChanged="TxtGameSearch_TextChanged"/>
+                                            <TextBlock x:Name="TxtSearchPlaceholder" Text="搜索游戏名称或进程名..."
+                                                       FontSize="12" Foreground="{DynamicResource BrushTextMuted}"
+                                                       VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                        </Grid>
+                                    </DockPanel>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button x:Name="BtnQuickAddRunning" Style="{StaticResource TactileSecondaryButton}" Padding="11,6.5" Margin="0,0,7,0"
+                                            Click="BtnQuickAddRunning_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="12" Height="12" Stretch="Uniform" Fill="Transparent" Stroke="{DynamicResource BrushCobalt}"
+                                                  StrokeThickness="2" Data="{StaticResource IconPlus}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="抓取运行中" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Style="{StaticResource TactileCobaltButton}" Padding="12,6.5" Margin="0,0,7,0" Click="BtnAddGame_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF"
+                                                  StrokeThickness="1.8" Data="{StaticResource IconFolder}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="手动添加 (.exe)" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Style="{StaticResource TactileSecondaryButton}" Padding="11,6.5" Click="BtnRescanGames_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="12.5" Height="12.5" Stretch="Uniform" Fill="Transparent" Stroke="{DynamicResource BrushCobalt}"
+                                                  StrokeThickness="1.85" Data="{StaticResource IconRefresh}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="扫描 Steam / 库洛" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Collapsible Running Process Picker -->
+                            <Border x:Name="RunningPickerPanel" Visibility="Collapsed"
+                                    Background="{DynamicResource BrushWell}" CornerRadius="14" Padding="13,11" Margin="0,11,0,0">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,7">
+                                        <TextBlock Text="检测到以下正在运行的桌面程序（点右侧按钮一键加入监控列表）："
+                                                   FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        <Button Content="收起" Style="{StaticResource TactileGhostButton}" Padding="9,2.5"
+                                                HorizontalAlignment="Right" Click="BtnCloseRunningPicker_Click"/>
+                                    </DockPanel>
+                                    <ItemsControl x:Name="ListRunningCandidates">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushCardBorder}"
+                                                        BorderThickness="1" CornerRadius="12" Padding="11,7" Margin="0,0,0,6">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                            <TextBlock Text="{Binding DisplayTitle}" FontSize="12.5" FontWeight="Bold"
+                                                                       Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding SubInfo}" FontSize="11" FontFamily="Cascadia Mono, Consolas"
+                                                                       Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis"/>
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Button Content="+ 设为普通模式" Style="{StaticResource TactileSecondaryButton}"
+                                                                    Padding="9,3" FontSize="11.5" Margin="0,0,6,0"
+                                                                    Tag="{Binding}" Click="BtnAddCandidateNormal_Click"/>
+                                                            <Button Content="+ 设为 PS5 极限" Style="{StaticResource TactileVermilionButton}"
+                                                                    Padding="9,3" FontSize="11.5"
+                                                                    Tag="{Binding}" Click="BtnAddCandidatePs5_Click"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Scrollable Modern Game Profile Cards -->
+                    <Grid>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" local:LiquidGlass.SmoothScroll="True">
+                            <ItemsControl x:Name="ListGames" Margin="0,0,2,2">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource WorkbenchCard}" Padding="14,11" Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- 1. Instant Enable Switch (Canvas.Left DataTemplate-Safe!) -->
+                                                <CheckBox Grid.Column="0" Style="{StaticResource FluentToggleSwitch}"
+                                                          IsChecked="{Binding Enabled, Mode=OneWay}" Tag="{Binding}"
+                                                          Click="GameRowToggle_Click" Margin="0,0,14,0"
+                                                          ToolTip="开启或暂停对该游戏的自动监控"/>
+
+                                                <!-- 2. Game Title, Live Running Badge & Clean Ellipsis Path -->
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold"
+                                                                   Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                        <Border Background="{DynamicResource BrushEmeraldSoft}" BorderBrush="{DynamicResource BrushEmeraldBorder}"
+                                                                BorderThickness="1" CornerRadius="10" Padding="7.5,1.5" Margin="8,0,0,0"
+                                                                Visibility="{Binding IsCurrentlyRunning, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="运行中" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource BrushEmerald}"/>
+                                                        </Border>
+                                                        <Border Background="{DynamicResource BrushWell}" CornerRadius="10" Padding="7.5,2" Margin="6,0,0,0">
+                                                            <TextBlock Text="{Binding Source}" FontSize="10.5" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource BrushTextSecondary}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <Grid Margin="0,3,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding ProcessName}" FontFamily="Cascadia Mono, Consolas"
+                                                                       FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushCobalt}"/>
+                                                            <TextBlock Text=".exe  ·  " FontFamily="Cascadia Mono, Consolas"
+                                                                       FontSize="11.5" Foreground="{DynamicResource BrushTextMuted}"/>
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="1" Text="{Binding ExecutablePath}" FontSize="11"
+                                                                   Foreground="{DynamicResource BrushTextMuted}"
+                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding ExecutablePath}"/>
+                                                    </Grid>
+                                                </StackPanel>
+
+                                                <!-- 3. Authentic Apple iOS 27 Spring-Gliding 3-Way Liquid Glass Capsule Control -->
+                                                <Border Grid.Column="2" Background="{DynamicResource BrushWell}" BorderBrush="{DynamicResource BrushSeparator}"
+                                                        BorderThickness="1" CornerRadius="15" Padding="3" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                    <Grid Width="234" local:LiquidGlass.GlidingSegmentIndex="{Binding ModeSegmentIndex}">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <!-- Gliding Liquid Glass Droplet Pill with Velocity Stretch & Color Morph -->
+                                                        <Border x:Name="SegmentGlideThumb" Tag="SegmentGlideThumb" Grid.Column="0"
+                                                                Background="{DynamicResource BrushGlassPillActive}"
+                                                                BorderBrush="{DynamicResource BrushGlassOuterEdge}" BorderThickness="1"
+                                                                CornerRadius="12" IsHitTestVisible="False" Panel.ZIndex="0">
+                                                            <Border.Effect>
+                                                                <DropShadowEffect BlurRadius="5" ShadowDepth="1" Direction="270" Color="#000000" Opacity="0.10"/>
+                                                            </Border.Effect>
+                                                            <Border CornerRadius="11" BorderBrush="{DynamicResource BrushGlassSpecularRim}" BorderThickness="0,1,0,0"/>
+                                                        </Border>
+                                                        <RadioButton Grid.Column="0" Panel.ZIndex="1" Content="跟随全局" Style="{StaticResource GlidingSegmentRadio}"
+                                                                     IsChecked="{Binding IsFollowGlobal, Mode=OneWay}"
+                                                                     Tag="{Binding}" Click="GameModeFollow_Click"/>
+                                                        <RadioButton Grid.Column="1" Panel.ZIndex="1" Content="普通模式" Style="{StaticResource GlidingSegmentRadio}"
+                                                                     IsChecked="{Binding IsNormalOverride, Mode=OneWay}"
+                                                                     Tag="{Binding}" Click="GameModeNormal_Click"/>
+                                                        <RadioButton Grid.Column="2" Panel.ZIndex="1" Content="PS5 极限" Style="{StaticResource GlidingPs5SegmentRadio}"
+                                                                     IsChecked="{Binding IsExtremeOverride, Mode=OneWay}"
+                                                                     Tag="{Binding}" Click="GameModeExtreme_Click"/>
+                                                    </Grid>
+                                                </Border>
+
+                                                <!-- 4. Folder & Delete Quick Actions -->
+                                                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Style="{StaticResource TactileGhostButton}" Padding="7,6"
+                                                            Tag="{Binding}" Click="BtnOpenGameFolder_Click"
+                                                            ToolTip="在资源管理器中打开游戏所在文件夹">
+                                                        <Path Width="14" Height="14" Stretch="Uniform" Fill="Transparent"
+                                                              Stroke="{DynamicResource BrushTextSecondary}"
+                                                              StrokeThickness="1.75" Data="{StaticResource IconFolder}"/>
+                                                    </Button>
+                                                    <Button Style="{StaticResource TactileGhostButton}" Padding="7,6"
+                                                            Tag="{Binding}" Click="BtnRemoveGameRow_Click"
+                                                            ToolTip="从监控列表中移除该游戏">
+                                                        <Path Width="14" Height="14" Stretch="Uniform" Fill="Transparent"
+                                                              Stroke="{DynamicResource BrushVermilion}"
+                                                              StrokeThickness="1.75" Data="{StaticResource IconTrash}"/>
+                                                    </Button>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- Actionable Empty State -->
+                        <Border x:Name="EmptyGamesState" Visibility="Collapsed" Style="{StaticResource WorkbenchCard}"
+                                Padding="30" VerticalAlignment="Top">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock x:Name="TxtEmptyGamesTitle" Text="当前未匹配到任何监控游戏"
+                                           FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"
+                                           HorizontalAlignment="Center"/>
+                                <TextBlock Text="你可以点击上方「手动选择游戏 (.exe)」直接指定游戏主程序，或点击下方按钮自动扫描本地 Steam 与库洛游戏库。"
+                                           FontSize="12" Foreground="{DynamicResource BrushTextMuted}" Margin="0,6,0,12"
+                                           HorizontalAlignment="Center"/>
+                                <Button Content="立即扫描本地已安装游戏" Style="{StaticResource TactileCobaltButton}"
+                                        HorizontalAlignment="Center" Click="BtnRescanGames_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </DockPanel>
+
+                <!-- ===================================================================== -->
+                <!-- PAGE 3: WINDOWS 11 KERNEL AUDIT & ZERO-UAC AUTO-START                 -->
+                <!-- ===================================================================== -->
+                <DockPanel x:Name="Page3" Visibility="Collapsed" Margin="0,0,6,0">
+                    <Border DockPanel.Dock="Top" Style="{StaticResource WorkbenchCard}" Padding="16,14" Margin="0,0,2,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Win11 游戏底层内核调优 &amp; 最高权限免弹窗开机自启"
+                                           FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                <TextBlock x:Name="TxtVramDiagSummary"
+                                           Text="覆盖 Win11 0.5ms 全局时钟开关、MMCSS 游戏最高调度权重、HAGS 硬件加速计划与关闭 Xbox 隐藏录屏"
+                                           FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,4,0,0"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnToggleAutoStart" Content="开启免 UAC 开机自启"
+                                        Style="{StaticResource TactileSecondaryButton}" Margin="0,0,8,0"
+                                        Click="BtnToggleAutoStart_Click"/>
+                                <Button Content="一键优化全部未达标项" Style="{StaticResource TactileCobaltButton}"
+                                        Click="BtnApplySystemTuning_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" local:LiquidGlass.SmoothScroll="True">
+                        <ItemsControl x:Name="ListAudit" Margin="0,0,2,2">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource WorkbenchCard}" Padding="15,11" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="80"/>
+                                                <ColumnDefinition Width="1.22*"/>
+                                                <ColumnDefinition Width="1.05*"/>
+                                                <ColumnDefinition Width="1.30*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Apple Full-Capsule Status Pill -->
+                                            <Border Grid.Column="0" CornerRadius="11" Padding="9,3.5" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource BrushEmeraldSoft}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource BrushEmeraldBorder}"/>
+                                                        <Setter Property="BorderThickness" Value="1"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsOptimal}" Value="False">
+                                                                <Setter Property="Background" Value="{DynamicResource BrushAmberSoft}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource BrushAmberBorder}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding StatusDisplay}" FontSize="11.5" FontWeight="Bold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource BrushEmerald}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsOptimal}" Value="False">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource BrushAmber}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+
+                                            <!-- Title -->
+                                            <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13" FontWeight="Bold"
+                                                       Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"
+                                                       Margin="0,0,10,0" TextWrapping="Wrap"/>
+
+                                            <!-- Current -> Target -->
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock FontSize="11.5" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="当前：" Foreground="{DynamicResource BrushTextMuted}"/>
+                                                    <Run Text="{Binding CurrentValue}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                </TextBlock>
+                                                <TextBlock FontSize="11" Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="目标：" Foreground="{DynamicResource BrushTextMuted}"/>
+                                                    <Run Text="{Binding TargetValue}" Foreground="{DynamicResource BrushCobalt}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+
+                                            <!-- Description -->
+                                            <TextBlock Grid.Column="3" Text="{Binding Description}" FontSize="11.5"
+                                                       Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- ===================================================================== -->
+                <!-- PAGE 4: REAL-TIME ENGINE LOG & V2.1 SAFETY ARCHITECTURE               -->
+                <!-- ===================================================================== -->
+                <Grid x:Name="Page4" Visibility="Collapsed" Margin="0,0,6,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.35*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Monospace Live Runtime Console -->
+                    <Border Grid.Column="0" Style="{StaticResource WorkbenchCard}" Padding="15,13">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="运行日志 (runtime.log)"
+                                           FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"
+                                           VerticalAlignment="Center" Margin="0,0,10,0" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Style="{StaticResource TactileGhostButton}" Margin="0,0,4,0"
+                                            Click="BtnOpenLogDir_Click" ToolTip="打开持久化日志与恢复清单所在文件夹">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="12.5" Height="12.5" Stretch="Uniform" Fill="Transparent"
+                                                  Stroke="{DynamicResource BrushTextSecondary}"
+                                                  StrokeThickness="1.8" Data="{StaticResource IconFolder}" Margin="0,0,5,0"/>
+                                            <TextBlock Text="日志目录"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource TactileGhostButton}" Margin="0,0,4,0"
+                                            Click="BtnCopyLog_Click" ToolTip="复制当前日志内容到剪贴板">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="12.5" Height="12.5" Stretch="Uniform" Fill="Transparent"
+                                                  Stroke="{DynamicResource BrushTextSecondary}"
+                                                  StrokeThickness="1.8" Data="{StaticResource IconCopy}" Margin="0,0,5,0"/>
+                                            <TextBlock Text="复制"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Content="清空显示" Style="{StaticResource TactileSecondaryButton}"
+                                            Padding="10,4" FontSize="11.5" Click="BtnClearLog_Click"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Background="{DynamicResource BrushLogBg}" BorderBrush="{DynamicResource BrushSeparator}" BorderThickness="1" CornerRadius="14" Padding="2">
+                                <TextBox x:Name="TxtLog" IsReadOnly="True"
+                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                         Background="Transparent" Foreground="{DynamicResource BrushLogText}"
+                                         CaretBrush="{DynamicResource BrushCobalt}" SelectionBrush="{DynamicResource BrushCobaltSoft}"
+                                         BorderThickness="0"
+                                         FontFamily="Cascadia Mono, Consolas, Microsoft YaHei UI"
+                                         FontSize="11.5" Padding="10,8" TextWrapping="Wrap"/>
+                            </Border>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Right: Accurate v2.1 Dual-Mode & Safety Architecture Summary (Structured Paragraph Blocks) -->
+                    <Border Grid.Column="2" Style="{StaticResource WorkbenchCard}" Padding="16,14">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" local:LiquidGlass.SmoothScroll="True">
+                            <StackPanel Margin="0,0,6,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,7">
+                                    <Border Width="20" Height="20" CornerRadius="6" Background="{DynamicResource BrushSwitchGreen}" Margin="0,0,8,0">
+                                        <Path Width="11" Height="11" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF" StrokeThickness="1.9" Data="{StaticResource IconShield}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="进程保护与兼容性边界" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="• 不注入游戏、不读写游戏内存、不挂钩渲染管线。兼容性取决于游戏和反作弊规则，无法承诺零风险。"
+                                           TextWrapping="Wrap" FontSize="12" LineHeight="19" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,5"/>
+                                <TextBlock Text="• 使用反作弊、系统进程与启动器保护名单。软件更新可能改变进程名称，出现兼容问题时应暂停相应优化。"
+                                           TextWrapping="Wrap" FontSize="12" LineHeight="19" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,5"/>
+                                <TextBlock Text="• 核心工具豁免保护：系统代理内核、显卡底层调优配置、游戏启动器与语音软件全程不受干扰。"
+                                           TextWrapping="Wrap" FontSize="12" LineHeight="19" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,8"/>
+
+                                <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,6,0,7">
+                                    <Border Width="20" Height="20" CornerRadius="6" Background="{DynamicResource BrushCobalt}" Margin="0,0,8,0">
+                                        <Path Width="11" Height="11" Stretch="Uniform" Fill="#FFFFFF" Data="{StaticResource IconBolt}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="v3.0 双档显存与安全架构" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="1. PS5 极限模式按选项暂退录屏、面板、壁纸与部分后台，并整理 GPU 子进程。DWM 保持运行。退游戏按账本恢复，失败项保留重试。可用显存按实盘 85% 校准，收益以执行后采样为准。"
+                                           TextWrapping="Wrap" FontSize="12" LineHeight="19" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,6"/>
+                                <TextBlock Text="2. 普通模式按选项保留桌面、暂退壁纸并冻结闲置后台。切回后台窗口时监控线程尝试解冻，实际响应受系统负载影响。"
+                                           TextWrapping="Wrap" FontSize="12" LineHeight="19" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,8"/>
+
+                                <Separator Style="{StaticResource AppleSeparator}"/>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,6,0,7">
+                                    <Border Width="20" Height="20" CornerRadius="6" Background="{DynamicResource BrushVermilion}" Margin="0,0,8,0">
+                                        <Path Width="11" Height="11" Stretch="Uniform" Fill="Transparent" Stroke="#FFFFFF" StrokeThickness="1.9" Data="{StaticResource IconRefresh}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="三重异常防卡死自救机制" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="• 游戏异常恢复：定期检查游戏退出和崩溃采集器，尝试提前恢复任务栏。失败信息显示在主界面与日志中。"
+                                           TextWrapping="Wrap" FontSize="12" LineHeight="19" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,5"/>
+                                <TextBlock Text="• 20 分钟双次防降级锁：每个浏览器/Electron 主进程 20 分钟内最多清零 2 次 GPU 子进程，降低触发 Chromium 软渲染降级的概率。"
+                                           TextWrapping="Wrap" FontSize="12" LineHeight="19" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,5"/>
+                                <TextBlock Text="• 持久化恢复账本记录待恢复项目，失败记录保留供重试。断电、权限变化和软件更新仍可能影响恢复。"
+                                           TextWrapping="Wrap" FontSize="12" LineHeight="19" Foreground="{DynamicResource BrushTextSecondary}"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+
+                <!-- ===================================================================== -->
+                <!-- PAGE 5: POST-GAME SESSION PERFORMANCE REPORTS (FPS / GPU / CPU)       -->
+                <!-- ===================================================================== -->
+                <Grid x:Name="Page5" Visibility="Collapsed" Margin="0,0,6,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="278"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Column: Session History List -->
+                    <Border Grid.Column="0" Style="{StaticResource WorkbenchCard}" Padding="14,13">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="游玩记录" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"/>
+                                    <Border Background="{DynamicResource BrushWell}" CornerRadius="10" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="TxtReportCount" Text="0 局" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource BrushTextSecondary}"/>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Style="{StaticResource TactileGhostButton}" Padding="6,4" Margin="0,0,2,0"
+                                            Click="BtnRefreshReports_Click" ToolTip="刷新战报列表">
+                                        <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent"
+                                              Stroke="{DynamicResource BrushTextSecondary}" StrokeThickness="1.8"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="{StaticResource IconRefresh}"/>
+                                    </Button>
+                                    <Button Style="{StaticResource TactileGhostButton}" Padding="6,4"
+                                            Click="BtnOpenReportsDir_Click" ToolTip="打开战报存档与导出目录">
+                                        <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent"
+                                              Stroke="{DynamicResource BrushTextSecondary}" StrokeThickness="1.8"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="{StaticResource IconFolder}"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Live Recording Banner (visible only while a game is actively being recorded) -->
+                            <Border x:Name="LiveRecordingBanner" DockPanel.Dock="Top" Visibility="Collapsed"
+                                    Background="{DynamicResource BrushCobaltSoft}" BorderBrush="{DynamicResource BrushCobaltBorder}"
+                                    BorderThickness="1" CornerRadius="14" Padding="11,9" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <TextBlock x:Name="TxtLiveRecordingTitle" Text="正在后台记录当前游戏" FontSize="12" FontWeight="Bold"
+                                                   Foreground="{DynamicResource BrushCobalt}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="退游戏自动归档，不弹窗打扰" FontSize="10.5" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="看实时" Style="{StaticResource TactileSecondaryButton}"
+                                            Padding="8,4" FontSize="11" VerticalAlignment="Center" Click="BtnPreviewLiveReport_Click"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Empty State (Honest + Actionable) -->
+                            <Border x:Name="EmptyReportsHint" Visibility="Collapsed"
+                                    Background="{DynamicResource BrushWell}" CornerRadius="14" Padding="16,18" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <TextBlock Text="还没有已完成的游玩战报" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                    <TextBlock Text="下次玩完任意已勾选的游戏并退出后，帧率、显卡功耗与 CPU 温功耗报告会自动记在这里。"
+                                               FontSize="11.5" LineHeight="18" Foreground="{DynamicResource BrushTextSecondary}"
+                                               TextWrapping="Wrap" Margin="0,6,0,12"/>
+                                    <Button Content="查看游戏库列表" Style="{StaticResource TactileSecondaryButton}"
+                                            Padding="10,5" FontSize="11.5" HorizontalAlignment="Left" Click="BtnGoToGameLibrary_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Session History ListBox -->
+                            <ListBox x:Name="ListSessionReports" Background="Transparent" BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     SelectionChanged="ListSessionReports_SelectionChanged">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0,0,0,6"/>
+                                        <Setter Property="Cursor" Value="Hand"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="ItemCard" Background="{DynamicResource BrushCanvas}"
+                                                            BorderBrush="{DynamicResource BrushSeparator}" BorderThickness="1"
+                                                            CornerRadius="14" Padding="11,9.5">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="ItemCard" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+                                                            <Setter TargetName="ItemCard" Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="ItemCard" Property="Background" Value="{DynamicResource BrushCobaltSoft}"/>
+                                                            <Setter TargetName="ItemCard" Property="BorderBrush" Value="{DynamicResource BrushCobaltBorder}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding GameName}" FontSize="12.5" FontWeight="Bold"
+                                                           Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                                <Border Grid.Column="1" CornerRadius="9" Padding="7,1.5" VerticalAlignment="Center">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{DynamicResource BrushCobaltSoft}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsPs5Mode}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource BrushVermilionSoft}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding ModeLabel}" FontSize="10" FontWeight="Bold">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource BrushCobalt}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsPs5Mode}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource BrushVermilion}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Text="{Binding DateTimeDisplay}" FontSize="10.5" Foreground="{DynamicResource BrushTextMuted}"
+                                                       Margin="0,3,0,0" Typography.NumeralAlignment="Tabular"/>
+                                            <TextBlock Text="{Binding ListQuickSummary}" FontSize="11"
+                                                       Foreground="{DynamicResource BrushTextSecondary}"
+                                                       TextTrimming="CharacterEllipsis" Margin="0,3,0,0" Typography.NumeralAlignment="Tabular"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Right Column: Selected Session Detailed Report -->
+                    <Border Grid.Column="2" Style="{StaticResource WorkbenchCard}" Padding="18,16">
+                        <Grid>
+                            <!-- Right Empty Placeholder -->
+                            <StackPanel x:Name="PanelReportEmptyRight" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420">
+                                <TextBlock Text="单局性能报告将展示以下三组实测数据" FontSize="14.5" FontWeight="Bold"
+                                           Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="1. 帧率表现：平均帧 (AVG) 与 1% Low 帧（PresentMon 帧生成兼容）&#x0a;2. 显卡功耗：平均功耗、最高功耗与最低功耗（及峰值温度/显存）&#x0a;3. CPU 数据：CPU 封装功耗与 CPU 最高 / 最低温度"
+                                           FontSize="12" LineHeight="22" Foreground="{DynamicResource BrushTextSecondary}"
+                                           Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <!-- Right Active Detail Canvas -->
+                            <ScrollViewer x:Name="PanelReportDetail" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" local:LiquidGlass.SmoothScroll="True">
+                                <StackPanel x:Name="ReportDetailContent" Margin="0,0,6,0" RenderTransformOrigin="0.5,0">
+                                    <StackPanel.RenderTransform>
+                                        <TranslateTransform x:Name="ReportDetailSlide" Y="0"/>
+                                    </StackPanel.RenderTransform>
+                                    <!-- Report Header -->
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="TxtRepGameName" Grid.Column="0" Text="游戏名称" FontSize="17" FontWeight="Bold"
+                                                           Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"
+                                                           MaxWidth="260" TextTrimming="CharacterEllipsis"/>
+                                                <Border x:Name="BadgeRepMode" Grid.Column="1" HorizontalAlignment="Left"
+                                                        Background="{DynamicResource BrushCobaltSoft}"
+                                                        BorderBrush="{DynamicResource BrushCobaltBorder}" BorderThickness="1"
+                                                        CornerRadius="11" Padding="9,2.5" Margin="9,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="TxtRepModeLabel" Text="PS5 极限" FontSize="11" FontWeight="Bold"
+                                                               Foreground="{DynamicResource BrushCobalt}"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock x:Name="TxtRepTimeRange" Text="2026-12-15 13:00:00 ~ 13:45:00"
+                                                       FontSize="11.5" Foreground="{DynamicResource BrushTextMuted}"
+                                                       Margin="0,4,0,0" Typography.NumeralAlignment="Tabular" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                            <Button x:Name="BtnCopyReport" Style="{StaticResource TactileSecondaryButton}"
+                                                    Padding="10,5.5" FontSize="11.5" Margin="0,0,6,0" Click="BtnCopyReport_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Width="12" Height="12" Stretch="Uniform" Fill="Transparent"
+                                                          Stroke="{DynamicResource BrushTextPrimary}" StrokeThickness="1.8"
+                                                          Data="{StaticResource IconCopy}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="复制战报" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="BtnExportReport" Style="{StaticResource TactileSecondaryButton}"
+                                                    Padding="10,5.5" FontSize="11.5" Margin="0,0,6,0" Click="BtnExportReport_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Width="12" Height="12" Stretch="Uniform" Fill="Transparent"
+                                                          Stroke="{DynamicResource BrushTextPrimary}" StrokeThickness="1.8"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                          Data="{StaticResource IconTray}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="导出 TXT" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="BtnDeleteReport" Style="{StaticResource TactileGhostButton}"
+                                                    Padding="7,5.5" Click="BtnDeleteReport_Click" ToolTip="删除这条历史记录">
+                                                <Path Width="13" Height="13" Stretch="Uniform" Fill="Transparent"
+                                                      Stroke="{DynamicResource BrushTextMuted}" StrokeThickness="1.8"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="{StaticResource IconTrash}"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Section 1: FPS Performance (Tonal surface, zero intermediate wireframe border!) -->
+                                    <Border Background="{DynamicResource BrushSectionTonalBg}" BorderThickness="0"
+                                            CornerRadius="16" Padding="15,13" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="1. 帧率表现 (FPS)" FontSize="13.5" FontWeight="Bold"
+                                                           Foreground="{DynamicResource BrushCobalt}"/>
+                                                <TextBlock x:Name="TxtRepFpsSourceBadge" Grid.Column="1" Text="PresentMon 实测"
+                                                           FontSize="11" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="12"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushCardBorder}"
+                                                        BorderThickness="1" CornerRadius="13" Padding="14,11">
+                                                    <StackPanel>
+                                                        <TextBlock Text="平均帧 (AVG)" FontSize="11.5" Foreground="{DynamicResource BrushTextMuted}"/>
+                                                        <TextBlock x:Name="TxtRepFpsAvg" Text="-- FPS" FontSize="27" FontWeight="Bold"
+                                                                   Foreground="{DynamicResource BrushTextPrimary}" Margin="0,3,0,0"
+                                                                   Typography.NumeralAlignment="Tabular"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="2" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushCardBorder}"
+                                                        BorderThickness="1" CornerRadius="13" Padding="14,11">
+                                                    <StackPanel>
+                                                        <TextBlock Text="1% Low 帧（流畅度底线）" FontSize="11.5" Foreground="{DynamicResource BrushTextMuted}"/>
+                                                        <TextBlock x:Name="TxtRepFps1Low" Text="-- FPS" FontSize="27" FontWeight="Bold"
+                                                                   Foreground="{DynamicResource BrushEmerald}" Margin="0,3,0,0"
+                                                                   Typography.NumeralAlignment="Tabular"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock x:Name="TxtRepFpsMeta" Text="采样说明" FontSize="11" Foreground="{DynamicResource BrushTextMuted}"
+                                                       Margin="2,8,0,0" TextWrapping="Wrap" Typography.NumeralAlignment="Tabular"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Section 2: GPU Power (Tonal surface, zero intermediate wireframe border!) -->
+                                    <Border Background="{DynamicResource BrushSectionTonalBg}" BorderThickness="0"
+                                            CornerRadius="16" Padding="15,13" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="2. 显卡功耗 (GPU)" FontSize="13.5" FontWeight="Bold"
+                                                       Foreground="{DynamicResource BrushEmerald}" Margin="0,0,0,10"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="10"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="10"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushCardBorder}"
+                                                        BorderThickness="1" CornerRadius="13" Padding="12,10">
+                                                    <StackPanel>
+                                                        <TextBlock Text="平均功耗" FontSize="11" Foreground="{DynamicResource BrushTextMuted}"/>
+                                                        <TextBlock x:Name="TxtRepGpuAvgW" Text="-- W" FontSize="22" FontWeight="Bold"
+                                                                   Foreground="{DynamicResource BrushTextPrimary}" Margin="0,3,0,0"
+                                                                   Typography.NumeralAlignment="Tabular"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="2" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushCardBorder}"
+                                                        BorderThickness="1" CornerRadius="13" Padding="12,10">
+                                                    <StackPanel>
+                                                        <TextBlock Text="最高功耗" FontSize="11" Foreground="{DynamicResource BrushTextMuted}"/>
+                                                        <TextBlock x:Name="TxtRepGpuMaxW" Text="-- W" FontSize="22" FontWeight="Bold"
+                                                                   Foreground="{DynamicResource BrushVermilion}" Margin="0,3,0,0"
+                                                                   Typography.NumeralAlignment="Tabular"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="4" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushCardBorder}"
+                                                        BorderThickness="1" CornerRadius="13" Padding="12,10">
+                                                    <StackPanel>
+                                                        <TextBlock Text="最低功耗" FontSize="11" Foreground="{DynamicResource BrushTextMuted}"/>
+                                                        <TextBlock x:Name="TxtRepGpuMinW" Text="-- W" FontSize="22" FontWeight="Bold"
+                                                                   Foreground="{DynamicResource BrushTextSecondary}" Margin="0,3,0,0"
+                                                                   Typography.NumeralAlignment="Tabular"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock x:Name="TxtRepGpuMeta" Text="附带温控与峰值显存" FontSize="11" Foreground="{DynamicResource BrushTextMuted}"
+                                                       Margin="2,8,0,0" TextWrapping="Wrap" Typography.NumeralAlignment="Tabular"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Section 3: CPU Power & Temperature (Tonal surface + Zero Mid-Glyph Clipping!) -->
+                                    <Border Background="{DynamicResource BrushSectionTonalBg}" BorderThickness="0"
+                                            CornerRadius="16" Padding="15,13">
+                                        <StackPanel>
+                                            <TextBlock Text="3. CPU 功耗与温度" FontSize="13.5" FontWeight="Bold"
+                                                       Foreground="{DynamicResource BrushAmber}" Margin="0,0,0,10"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="12"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushCardBorder}"
+                                                        BorderThickness="1" CornerRadius="13" Padding="14,11">
+                                                    <StackPanel>
+                                                        <TextBlock Text="CPU 封装功耗（平均）" FontSize="11.5" Foreground="{DynamicResource BrushTextMuted}"/>
+                                                        <TextBlock x:Name="TxtRepCpuPwrAvg" Text="-- W" FontSize="23" FontWeight="Bold"
+                                                                   Foreground="{DynamicResource BrushTextPrimary}" Margin="0,3,0,0"
+                                                                   Typography.NumeralAlignment="Tabular"/>
+                                                        <TextBlock x:Name="TxtRepCpuPwrRange" Text="最高 --W · 最低 --W" FontSize="11.5"
+                                                                   Foreground="{DynamicResource BrushTextSecondary}" Margin="0,4,0,0"
+                                                                   TextTrimming="CharacterEllipsis" Typography.NumeralAlignment="Tabular"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="2" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushCardBorder}"
+                                                        BorderThickness="1" CornerRadius="13" Padding="14,11">
+                                                    <StackPanel>
+                                                        <TextBlock Text="CPU 封装温度（最高 / 最低）" FontSize="11.5" Foreground="{DynamicResource BrushTextMuted}"/>
+                                                        <TextBlock x:Name="TxtRepCpuTempRange" Text="-- / -- °C" FontSize="23" FontWeight="Bold"
+                                                                   Foreground="{DynamicResource BrushTextPrimary}" Margin="0,3,0,0"
+                                                                   Typography.NumeralAlignment="Tabular"/>
+                                                        <TextBlock x:Name="TxtRepCpuTempMeta" Text="平均 --°C · P 核峰值 -- MHz" FontSize="11.5"
+                                                                   Foreground="{DynamicResource BrushTextSecondary}" Margin="0,4,0,0"
+                                                                   TextTrimming="CharacterEllipsis" Typography.NumeralAlignment="Tabular"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

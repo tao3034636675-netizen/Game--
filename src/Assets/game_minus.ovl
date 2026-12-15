@@ -1,0 +1,449 @@
+[Master]
+Implementation=2
+FontFace=Segoe UI
+FontHeight=-13
+FontWeight=700
+ZoomRatio=2
+[Settings]
+Name=Game-- Clean Hardware OSD
+EnvVars=PM_RefreshPeriod=33;PM_DisplayDelay=1000;PM_ProcessId=1
+RefreshPeriod=500
+LockUserSettings=1
+EmbeddedImage=
+PingAddr=
+[General]
+Sources=27
+Tables=0
+Layers=27
+[Source0]
+Name=msBetweenPresents
+Units=ms
+Format=%.1f
+Formula=
+Provider=PresentMon
+ID=msBetweenPresents
+[Source1]
+Name=msBetweenDisplayChange
+Units=ms
+Format=%.1f
+Formula=
+Provider=PresentMon
+ID=msBetweenDisplayChange
+[Source2]
+Name=FrameratePresented
+Units=FPS
+Format=%.0f
+Formula=
+Provider=PresentMon
+ID=FrameratePresented
+[Source3]
+Name=FramerateDisplayed
+Units=FPS
+Format=%.0f
+Formula=
+Provider=PresentMon
+ID=FramerateDisplayed
+[Source4]
+Name=IsPresentMonDataAvailable
+Units=
+Format=
+Formula=validate(x)
+Provider=PresentMon
+ID=msBetweenDisplayChange
+[Source5]
+Name=FramerateDisplayed1PLow
+Units=FPS
+Format=%.0f
+Formula=1000/percentile(msBetweenDisplayChange,99)
+Provider=HAL
+ID=Stub
+[Source6]
+Name=VRAM game
+Units=G
+Format=%.1f
+Formula=
+Provider=AIDA
+ID=FT_VRAM_GAME_GB
+[Source7]
+Name=VRAM avail
+Units=G
+Format=%.1f
+Formula=
+Provider=AIDA
+ID=FT_VRAM_AVAIL_GB
+[Source8]
+Name=VRAM pct
+Units=%
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_VRAM_PCT_V
+[Source9]
+Name=VRAM free
+Units=G
+Format=%.1f
+Formula=
+Provider=AIDA
+ID=FT_VRAM_FREE_GB
+[Source10]
+Name=VRAM clock
+Units=MHz
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_VRAM_CLK_MHZ
+[Source11]
+Name=GPU temp
+Units=°C
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_GPU_TEMP_C
+[Source12]
+Name=GPU hot
+Units=°C
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_GPU_HOT_C
+[Source13]
+Name=GPU usage
+Units=%
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_GPU_USE_PCT
+[Source14]
+Name=GPU clock
+Units=MHz
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_GPU_CLK_MHZ
+[Source15]
+Name=GPU power
+Units=W
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_GPU_PWR_W
+[Source16]
+Name=GPU volt
+Units=V
+Format=%.3f
+Formula=
+Provider=AIDA
+ID=FT_GPU_VOLT_V
+[Source17]
+Name=GPU fan rpm
+Units=RPM
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_GPU_FAN_RPM
+[Source18]
+Name=CPU temp
+Units=°C
+Format=%.0f
+Formula=
+Provider=LHM
+ID=/intelcpu/0/temperature/22
+[Source19]
+Name=CPU usage
+Units=%
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_CPU_USE_PCT
+[Source20]
+Name=CPU clock
+Units=MHz
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_CPU_CLK_MHZ
+[Source21]
+Name=CPU power
+Units=W
+Format=%.0f
+Formula=
+Provider=LHM
+ID=/intelcpu/0/power/0
+[Source22]
+Name=CPU volt
+Units=V
+Format=%.3f
+Formula=
+Provider=LHM
+ID=/lpc/nct6798d/0/voltage/0
+[Source23]
+Name=RAM clock
+Units=MHz
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_RAM_CLK_MHZ
+[Source24]
+Name=RAM used
+Units=G
+Format=%.1f
+Formula=
+Provider=AIDA
+ID=FT_RAM_USED_GB
+[Source25]
+Name=RAM total
+Units=G
+Format=%.0f
+Formula=
+Provider=AIDA
+ID=FT_RAM_TOT_GB
+[Source26]
+Name=RAM volt
+Units=V
+Format=%.3f
+Formula=x * 2.22
+Provider=LHM
+ID=/lpc/nct6798d/0/voltage/10
+[Layer0]
+Name=Background
+Text=
+PositionX=0
+PositionY=0
+ExtentX=-64
+ExtentY=-5
+ExtentOrigin=0
+FixedAlignment=1
+BgndColor=9810141A
+[Layer1]
+Name=FPS Label
+Text=FPS
+PositionX=0
+PositionY=0
+ExtentX=-7
+ExtentY=-1
+ExtentOrigin=0
+TextColor=E2E8F0
+[Layer2]
+Name=FPS Value
+Text=<IF IsPresentMonDataAvailable>%FramerateDisplayed%<ELSE><FR><IF> FPS
+PositionX=-7
+PositionY=0
+ExtentX=-13
+ExtentY=-1
+ExtentOrigin=0
+TextColor=FF5555,,45,F5C542,45,60,FFFFFF,60,(FramerateDisplayed,1)
+[Layer3]
+Name=1% Low Value
+Text=1% <IF IsPresentMonDataAvailable>%FramerateDisplayed1PLow%<ELSE><FR10L><IF> FPS
+PositionX=-20
+PositionY=0
+ExtentX=-19
+ExtentY=-1
+ExtentOrigin=0
+TextColor=FF5555,,45,F5C542,45,60,86EFAC,60,(FramerateDisplayed1PLow,1)
+[Layer4]
+Name=Frametime Value
+Text=<IF IsPresentMonDataAvailable>%msBetweenDisplayChange%<ELSE><FT><IF> ms
+PositionX=-39
+PositionY=0
+ExtentX=-25
+ExtentY=-1
+ExtentOrigin=2
+TextColor=94A3B8
+[Layer5]
+Name=VRAM Label
+Text=VRAM
+PositionX=0
+PositionY=-1
+ExtentX=-7
+ExtentY=-1
+ExtentOrigin=0
+TextColor=38BDF8
+[Layer6]
+Name=VRAM Ratio
+Text=%VRAM game%/%VRAM avail%G
+PositionX=-7
+PositionY=-1
+ExtentX=-13
+ExtentY=-1
+ExtentOrigin=0
+TextColor=7DD3FC,,85,F5C542,85,93,FF5555,93,(VRAM pct,1)
+[Layer7]
+Name=VRAM Pct
+Text=%VRAM pct%%
+PositionX=-20
+PositionY=-1
+ExtentX=-8
+ExtentY=-1
+ExtentOrigin=0
+TextColor=7DD3FC,,85,F5C542,85,93,FF5555,93,(VRAM pct,1)
+[Layer8]
+Name=VRAM Clock
+Text=%VRAM clock% MHz
+PositionX=-28
+PositionY=-1
+ExtentX=-12
+ExtentY=-1
+ExtentOrigin=0
+TextColor=CBD5E1
+[Layer9]
+Name=VRAM Free
+Text=Free %VRAM free%G
+PositionX=-40
+PositionY=-1
+ExtentX=-24
+ExtentY=-1
+ExtentOrigin=2
+TextColor=FF5555,,1,F5C542,1,2.5,86EFAC,2.5,(VRAM free,1)
+[Layer10]
+Name=GPU Label
+Text=GPU
+PositionX=0
+PositionY=-2
+ExtentX=-7
+ExtentY=-1
+ExtentOrigin=0
+TextColor=58C472
+[Layer11]
+Name=GPU Temp
+Text=%GPU temp%/%GPU hot%°C
+PositionX=-7
+PositionY=-2
+ExtentX=-13
+ExtentY=-1
+ExtentOrigin=0
+TextColor=F0F2F5,,75,F5C542,75,86,FF5555,86,(GPU hot,1)
+[Layer12]
+Name=GPU Usage
+Text=%GPU usage%%
+PositionX=-20
+PositionY=-2
+ExtentX=-8
+ExtentY=-1
+ExtentOrigin=0
+TextColor=F0F2F5
+[Layer13]
+Name=GPU Clock
+Text=%GPU clock% MHz
+PositionX=-28
+PositionY=-2
+ExtentX=-12
+ExtentY=-1
+ExtentOrigin=0
+TextColor=F0F2F5
+[Layer14]
+Name=GPU Power
+Text=%GPU power% W
+PositionX=-40
+PositionY=-2
+ExtentX=-9
+ExtentY=-1
+ExtentOrigin=0
+TextColor=FDE68A
+[Layer15]
+Name=GPU Volt Fan
+Text=%GPU volt%V %GPU fan rpm%R
+PositionX=-49
+PositionY=-2
+ExtentX=-15
+ExtentY=-1
+ExtentOrigin=2
+TextColor=CBD5E1
+[Layer16]
+Name=CPU Label
+Text=CPU
+PositionX=0
+PositionY=-3
+ExtentX=-7
+ExtentY=-1
+ExtentOrigin=0
+TextColor=60A5FA
+[Layer17]
+Name=CPU Temp
+Text=%CPU temp%°C
+PositionX=-7
+PositionY=-3
+ExtentX=-13
+ExtentY=-1
+ExtentOrigin=0
+TextColor=F0F2F5,,75,F5C542,75,88,FF5555,88,(CPU temp,1)
+[Layer18]
+Name=CPU Usage
+Text=%CPU usage%%
+PositionX=-20
+PositionY=-3
+ExtentX=-8
+ExtentY=-1
+ExtentOrigin=0
+TextColor=F0F2F5
+[Layer19]
+Name=CPU Clock
+Text=%CPU clock% MHz
+PositionX=-28
+PositionY=-3
+ExtentX=-12
+ExtentY=-1
+ExtentOrigin=0
+TextColor=F0F2F5
+[Layer20]
+Name=CPU Power
+Text=%CPU power% W
+PositionX=-40
+PositionY=-3
+ExtentX=-9
+ExtentY=-1
+ExtentOrigin=0
+TextColor=93C5FD
+[Layer21]
+Name=CPU Volt
+Text=%CPU volt% V
+PositionX=-49
+PositionY=-3
+ExtentX=-15
+ExtentY=-1
+ExtentOrigin=2
+TextColor=CBD5E1
+[Layer22]
+Name=RAM Label
+Text=RAM
+PositionX=0
+PositionY=-4
+ExtentX=-7
+ExtentY=-1
+ExtentOrigin=0
+TextColor=F5B971
+[Layer23]
+Name=RAM Clock
+Text=%RAM clock% MHz
+PositionX=-7
+PositionY=-4
+ExtentX=-13
+ExtentY=-1
+ExtentOrigin=0
+TextColor=FDE68A
+[Layer24]
+Name=RAM Used
+Text=%RAM used%/%RAM total%G
+PositionX=-20
+PositionY=-4
+ExtentX=-20
+ExtentY=-1
+ExtentOrigin=0
+TextColor=F0F2F5
+[Layer25]
+Name=RAM Volt
+Text=%RAM volt% V
+PositionX=-40
+PositionY=-4
+ExtentX=-24
+ExtentY=-1
+ExtentOrigin=2
+TextColor=94A3B8
+[Layer26]
+Name=Cursor placeholder
+Text=" \b"
+PositionX=0
+PositionY=-5
+ExtentX=0
+ExtentY=0
+ExtentOrigin=0

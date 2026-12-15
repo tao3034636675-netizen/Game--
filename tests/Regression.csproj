@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>FullThrottleChecks</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Regression.cs;*Checks.cs;../src/GlobalUsings.cs;../src/Core/*.cs;../src/Native/*.cs" />
+  </ItemGroup>
+</Project>

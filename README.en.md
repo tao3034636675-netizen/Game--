@@ -1,0 +1,76 @@
+# Game-- (游戏减减)
+
+English | [简体中文](README.md)
+
+A lightweight, ad-free Windows 11 game optimizer built around one core job: **actually freeing background GPU VRAM for your games** — while consuming **0.0 MB of dedicated GPU VRAM** itself.
+
+> [!IMPORTANT]
+> **Upfront Note**  
+> This project started as a personal tool built and tested on the author's own Windows 11 gaming PC to reclaim 1.5–4 GB of VRAM eaten by desktop apps during 4K ray-traced gaming.  
+> **The core VRAM liberation engine, priority scheduling, and ledger-backed auto-restore are solid and work across Windows 11 PCs.** Because PC hardware, GPU drivers, and background app setups vary widely, fresh installs ship with neutral safe defaults (`0` GPU offsets, auto-OC disabled) and cross-vendor telemetry, though edge cases on other configurations may still need tuning. Issues and PRs are very welcome!
+
+---
+
+## Core Highlights
+
+1. **Real-Time VRAM Breakdown & Liberation (Flagship Feature)**
+   - Reads per-adapter DXGI LUID dedicated VRAM and splits usage into *Game / System DWM / Reclaimable Background / Protected / Free*.
+   - **Normal Mode (Zero-Kill)**: Preserves every open window and browser tab; elevates game GPU/CPU scheduling priority, locks high-precision timer resolution, and throttles background hogs.
+   - **PS5 Extreme Mode (Console-Style Reclaim)**: Gracefully suspends heavy VRAM consumers (wallpaper apps, desktop glass overlays, recording buffers, music/chat apps, optionally `explorer.exe`), flushes pre-swapchain DWM caches before the game allocates VRAM, and **automatically restores everything at normal user privilege on exit**.
+2. **Crash-Safe Recovery Ledger**
+   - Every system/process change is recorded to `%LocalAppData%\FullThrottleGameMode\recovery_ledger.json` before execution. Even after a crash or sudden power loss, the next launch automatically reconciles and restores your desktop and power plan.
+3. **0.0 MB Self-VRAM Apple iOS 27 Liquid Glass UI**
+   - Runs strictly on WPF `RenderMode.SoftwareOnly` so the dashboard never competes with your game for VRAM, complete with Light/Dark themes, Clear/Tinted glass modes, and an interruptible harmonic spring interaction engine (`0%` idle CPU).
+4. **Cross-Vendor Telemetry, F8 OSD & Post-Game Reports**
+   - Live GPU power/temperature/clocks on both **AMD (ADL2)** and **NVIDIA GeForce (built-in dynamic `nvml.dll` loader)**.
+   - Ships with an embedded clean RTSS overlay template (`assets/game_minus.ovl`) for one-key `F8` in-game HUD toggling and automatic post-game performance reports (Avg FPS, 1% Low, GPU power min/avg/max, CPU temp & power).
+   - Zero DLL injection into games; anti-cheat engines and launchers are strictly whitelisted.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/01_overview_light.png" alt="Overview Light" /></td>
+    <td width="50%"><img src="docs/screenshots/07_overview_dark.png" alt="Overview Dark" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/02_strategy_light.png" alt="Strategy Light" /></td>
+    <td width="50%"><img src="docs/screenshots/06_reports_light.png" alt="Session Reports" /></td>
+  </tr>
+</table>
+
+---
+
+## Quick Start
+
+### Option 1: Prebuilt Release
+1. Download `Game--.exe` from **[Releases](../../releases)**.
+2. Ensure [.NET 6.0 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/6.0) is installed.
+3. Run as Administrator (needed for GPU priority, timer lock, and non-elevated Explorer recovery).
+
+### Option 2: Build from Source
+Requires Windows 10/11 and [.NET 6.0 SDK](https://dotnet.microsoft.com/download/dotnet/6.0):
+
+```powershell
+git clone https://github.com/tao3034636675-netizen/Game--.git
+cd Game--
+
+# Run 610 isolated unit & regression checks (no live system modifications)
+dotnet run --project tests/Regression.csproj -c Release
+
+# Publish single-file executable
+dotnet publish src/FullThrottleGameMode.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
+```
+
+Read-only diagnostic check (modifies nothing):
+```powershell
+.\Game--.exe --diagnose
+```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

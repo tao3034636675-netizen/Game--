@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>Game--</AssemblyName>
+    <RootNamespace>FullThrottleGameMode</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>3.0.0</Version>
+    <Product>Game-- 游戏减减 v3.0</Product>
+    <Description>Game--（游戏减减）：Windows 11 游戏满血与显存减负工作台，普通模式保桌面冻结软件 / PS5 极限主机模式深度榨干后台显存，退游戏按账本自动还原</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\game_minus.ovl" LogicalName="GameMinus.Assets.game_minus.ovl" />
+  </ItemGroup>
+
+</Project>

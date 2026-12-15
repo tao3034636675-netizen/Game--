@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FullThrottleGameMode", "src\FullThrottleGameMode.csproj", "{D6E0D36D-DCBC-4231-95A5-83EB695BF97A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Regression", "tests\Regression.csproj", "{826B7675-6368-4A1D-90C0-88F5C80B19D1}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D6E0D36D-DCBC-4231-95A5-83EB695BF97A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D6E0D36D-DCBC-4231-95A5-83EB695BF97A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D6E0D36D-DCBC-4231-95A5-83EB695BF97A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D6E0D36D-DCBC-4231-95A5-83EB695BF97A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{826B7675-6368-4A1D-90C0-88F5C80B19D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{826B7675-6368-4A1D-90C0-88F5C80B19D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{826B7675-6368-4A1D-90C0-88F5C80B19D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{826B7675-6368-4A1D-90C0-88F5C80B19D1}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
