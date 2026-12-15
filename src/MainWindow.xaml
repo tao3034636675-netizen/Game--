@@ -874,7 +874,7 @@
                                     </Grid>
                                     <Separator Style="{StaticResource AppleSeparator}"/>
 
-                                    <Grid Margin="0,5">
+                                    <Grid x:Name="RowExtremeAmdDvr" Margin="0,5">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" Margin="0,0,14,0">
                                             <WrapPanel Orientation="Horizontal">
@@ -887,9 +887,9 @@
                                         </StackPanel>
                                         <CheckBox x:Name="ChkExtremeAmdDvr" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
                                     </Grid>
-                                    <Separator Style="{StaticResource AppleSeparator}"/>
+                                    <Separator x:Name="SepExtremeAmdDvr" Style="{StaticResource AppleSeparator}"/>
 
-                                    <Grid Margin="0,5">
+                                    <Grid x:Name="RowExtremeCloseRadeonPanel" Margin="0,5">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" Margin="0,0,14,0">
                                             <WrapPanel Orientation="Horizontal">
@@ -902,7 +902,7 @@
                                         </StackPanel>
                                         <CheckBox x:Name="ChkExtremeCloseRadeonPanel" Grid.Column="1" Style="{StaticResource Ps5ToggleSwitch}" Click="OnOptionChanged"/>
                                     </Grid>
-                                    <Separator Style="{StaticResource AppleSeparator}"/>
+                                    <Separator x:Name="SepExtremeCloseRadeonPanel" Style="{StaticResource AppleSeparator}"/>
 
                                     <Grid Margin="0,5">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -1062,7 +1062,7 @@
                                     </Grid>
                                     <Separator Style="{StaticResource AppleSeparator}"/>
 
-                                    <Grid Margin="0,5">
+                                    <Grid x:Name="RowAmdAdlxTuning" Margin="0,5">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" Margin="0,0,14,0">
                                             <WrapPanel Orientation="Horizontal">
@@ -1094,7 +1094,20 @@
                                         </StackPanel>
                                         <CheckBox x:Name="ChkAutoGpuOc" Grid.Column="1" VerticalAlignment="Top" Margin="0,2,0,0" Style="{StaticResource FluentToggleSwitch}" Click="OnOptionChanged"/>
                                     </Grid>
-                                    <Separator Style="{StaticResource AppleSeparator}"/>
+                                    <Separator x:Name="SepAmdAdlxTuning" Style="{StaticResource AppleSeparator}"/>
+
+                                    <Grid x:Name="RowNvidiaEditionNote" Margin="0,5" Visibility="Collapsed">
+                                        <StackPanel Margin="0,0,6,0">
+                                            <WrapPanel Orientation="Horizontal">
+                                                <TextBlock Text="NVIDIA GeForce 专版遥测与显存清场已就绪" FontSize="12.5" FontWeight="SemiBold"/>
+                                                <Border Background="{DynamicResource BrushEmeraldSoft}" CornerRadius="9" Padding="6.5,1.5" Margin="6,1,0,0">
+                                                    <TextBlock Text="NVIDIA NVML" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushEmerald}"/>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="实时功耗、温度与频率已直连 GeForce 驱动 NVML；本版专注清显存与调度，如需降压超频可搭配 MSI Afterburner" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Separator x:Name="SepNvidiaEditionNote" Style="{StaticResource AppleSeparator}" Visibility="Collapsed"/>
 
                                     <Grid Margin="0,4">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

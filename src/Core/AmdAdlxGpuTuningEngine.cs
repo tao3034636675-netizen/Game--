@@ -100,6 +100,16 @@ public sealed unsafe class AmdAdlxGpuTuningEngine
         bool useCustomDesktopProfile = false)
     {
         _persistRecovery = runStartupRecovery;
+        if (!AppMetadata.SupportsAmdAdlx)
+        {
+            _cachedSnapshot = new AdlxGpuTuningSnapshot
+            {
+                Available = false,
+                ErrorDetail = "NVIDIA 专版已关闭 AMD ADLX 调优模块"
+            };
+            _lastProbeUtc = DateTime.UtcNow;
+            return;
+        }
         _cachedSnapshot = ProbeInternal();
         _lastProbeUtc = DateTime.UtcNow;
 
@@ -544,6 +554,14 @@ public sealed unsafe class AmdAdlxGpuTuningEngine
 
     private AdlxGpuTuningSnapshot ProbeInternal()
     {
+        if (!AppMetadata.SupportsAmdAdlx)
+        {
+            return new AdlxGpuTuningSnapshot
+            {
+                Available = false,
+                ErrorDetail = "NVIDIA 专版已关闭 AMD ADLX 调优模块"
+            };
+        }
         var res = ExecuteWithAdlx((svc, gpu, gpuName, ver) => ReadSnapshotFromSession(svc, gpu, gpuName, ver));
         if (res.ok && res.value != null) return res.value;
         return new AdlxGpuTuningSnapshot

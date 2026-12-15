@@ -51,8 +51,10 @@ A lightweight, ad-free Windows 11 game optimizer built around one core job: **ac
 
 ## Quick Start
 
-### Option 1: Prebuilt Release
-1. Download `Game--.exe` from **[Releases](../../releases)**.
+### Option 1: Prebuilt Releases (AMD & NVIDIA Editions)
+1. Download the build matching your GPU from **[Releases](../../releases)**:
+   - **AMD Radeon** → **`Game--_AMD.exe`** (VRAM liberation + AMD ADL2 telemetry + optional ADLX OC/quiet profile switching + Adrenalin DVR/panel reclamation)
+   - **NVIDIA GeForce** → **`Game--_NVIDIA.exe`** (VRAM liberation + native `nvml.dll` live telemetry; cleanly strips out AMD-only ADLX/Adrenalin modules and UI)
 2. Ensure [.NET 6.0 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/6.0) is installed.
 3. Run as Administrator (needed for GPU priority, timer lock, and non-elevated Explorer recovery).
 
@@ -66,13 +68,16 @@ cd Game--
 # Run 610 isolated unit & regression checks (no live system modifications)
 dotnet run --project tests/Regression.csproj -c Release
 
-# Publish single-file executable
-dotnet publish src/FullThrottleGameMode.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
+# Build AMD Edition
+dotnet publish src/FullThrottleGameMode.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:GpuEdition=AMD -o publish/amd
+
+# Build NVIDIA Edition
+dotnet publish src/FullThrottleGameMode.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:GpuEdition=NVIDIA -o publish/nvidia
 ```
 
 Read-only diagnostic check (modifies nothing):
 ```powershell
-.\Game--.exe --diagnose
+.\Game--_AMD.exe --diagnose   # or .\Game--_NVIDIA.exe --diagnose
 ```
 
 ---

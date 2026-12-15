@@ -532,8 +532,8 @@ public sealed class GpuVramPriorityEngine
                         logs.Add($"[系统驻留清理] 已回收 {uwp.killedHosts} 个无窗口后台系统宿主（{string.Join("、", uwp.cleanedNames)}）");
                 }
 
-                // 3c. Extreme PS5 Mode: disable AMD desktop DVR/recording + optionally close RadeonSoftware GUI panel (hardware GPU OC stays 100% active!)
-                if (isExtreme && (config.ExtremeDisableAmdDvr || config.ExtremeCloseRadeonPanel))
+                // 3c. Extreme PS5 Mode (AMD): disable AMD desktop DVR/recording + optionally close RadeonSoftware GUI panel (hardware GPU OC stays 100% active!)
+                if (AppMetadata.SupportsAmdAdl && isExtreme && (config.ExtremeDisableAmdDvr || config.ExtremeCloseRadeonPanel))
                 {
                     logs.AddRange(StopAmdDvrForExtremeMode(disableDvr: config.ExtremeDisableAmdDvr, closeRadeonPanel: config.ExtremeCloseRadeonPanel));
                     SaveExtremeRecoveryJournal();

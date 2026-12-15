@@ -565,7 +565,7 @@ public partial class App : System.Windows.Application
 
     private static void RunReadOnlyDiagnosticsAndExit()
     {
-        var lines = new List<string> { $"{AppMetadata.AppName} {AppMetadata.DisplayVersion} | READ_ONLY" };
+        var lines = new List<string> { $"{AppMetadata.DisplayTitle} | Edition={AppMetadata.GpuEdition} | READ_ONLY" };
         int result = 1;
         try
         {

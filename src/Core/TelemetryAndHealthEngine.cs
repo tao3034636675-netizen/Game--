@@ -87,7 +87,8 @@ public sealed class TelemetryAndHealthEngine : IDisposable
 
         (_cpuName, _cpuBaseMhz) = ReadCpuStaticInfo();
         _gpuName = ReadGpuName();
-        InitAdl2();
+        if (AppMetadata.SupportsAmdAdl)
+            InitAdl2();
         InitPerfCounters(topology);
     }
 
@@ -282,7 +283,7 @@ public sealed class TelemetryAndHealthEngine : IDisposable
         catch { }
 
         // 2. AMD ADL2 Live GPU Sensors (serialized with Dispose + auto-reconnect cooldown after driver reset/sleep)
-        if (!_disposed)
+        if (AppMetadata.SupportsAmdAdl && !_disposed)
         {
             lock (_adlLock)
             {
@@ -348,8 +349,8 @@ public sealed class TelemetryAndHealthEngine : IDisposable
             }
         }
 
-        // 2b. NVIDIA GeForce NVML Fallback (RTX / GTX live wattage, core/VRAM clocks, temp & utilization)
-        if (!_disposed && !snap.IsAmdAdlActive && _nvmlProbe.TryRead(out var nv))
+        // 2b. NVIDIA GeForce NVML Live GPU Sensors (RTX / GTX live wattage, core/VRAM clocks, temp & utilization)
+        if (AppMetadata.SupportsNvidiaNvml && !_disposed && !snap.IsAmdAdlActive && _nvmlProbe.TryRead(out var nv))
         {
             snap.IsAmdAdlActive = true;
             snap.GpuPowerW = nv.PowerW;
@@ -473,6 +474,15 @@ public sealed class TelemetryAndHealthEngine : IDisposable
     {
         try
         {
+            if (!AppMetadata.SupportsAmdAdlx)
+            {
+                _cachedAmdOc = _nvmlProbe.IsAvailable
+                    ? "NVIDIA 专版 · NVML 实时功耗监控在线 · 显存优先调度就绪"
+                    : "NVIDIA 专版 · 显存清场与优先级调度就绪";
+                _cachedAmdOcReset = false;
+                return;
+            }
+
             var adlxSnap = gpuTuning?.GetSnapshot();
             if (adlxSnap != null && adlxSnap.Available)
             {

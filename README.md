@@ -75,23 +75,30 @@
 
 ---
 
-## 核心功能与硬件支持矩阵
+## 核心功能与分版本说明（A 卡 / N 卡独立发行）
 
-| 模块 | 支持范围 | 说明 |
+为了避免不同显卡用户看到无关选项或加载无关驱动库，开源版在 **[Releases](../../releases)** 中按显卡阵营分成两个独立版本（底层共享同一套清显存引擎）：
+
+| 版本 | 适用显卡 | 专属能力与差异 |
 |---|---|---|
-| **显存诊断 & 双档清显存引擎** | **全平台通用（AMD / NVIDIA / Intel）** | 核心主打功能；自动冻结后台浏览器/Electron GPU 进程、清 DWM 缓存、PS5 极限清场与账本恢复 |
-| **进程优先级 / 混合核调度 / 时钟锁** | **全平台通用** | 游戏提权、MMCSS 优先级、0.5ms 系统高精度时钟、反作弊与启动器严格白名单 |
-| **实时显卡功耗 / 温度 / 频率遥测** | **AMD（ADL2）+ NVIDIA（NVML）** | N 卡直接动态调用驱动自带的 `nvml.dll`，无需额外部件；A 卡走原生 ADL2 |
-| **局内 F8 极简数据条（RTSS 桥接）** | **装了 RTSS 即可用** | 程序内置已脱敏的 `game_minus.ovl` 模板，自动写入 RTSS 目录，按 `F8` 一键呼出/隐藏帧率、显存占比、显卡功耗与内存频率 |
-| **局后游戏战报（FPS / 1% Low / 功耗）** | **通用（搭配 RTSS / PresentMon / LHM 更全）** | 每次游戏结束后自动存档，打开「战报」页即可复盘帧率、功耗与温度极值 |
-| **进退游戏自动切显卡超频/静音档** | **目前仅 AMD Radeon（ADLX）** | **新安装默认关闭且参数全为 `0`**，不会乱动你的显卡频率；A 卡用户可先手动同步当前驱动参数后再按需开启 |
+| **`Game--_AMD.exe`（A 卡专版）** | **AMD Radeon** | 核心双档清显存 + AMD ADL2 功耗/热点温度/频率遥测 + AMD ADLX 进退游戏超频/静音档切换（新装默认关闭、偏移归零）+ AMD ReLive 录屏缓冲与控制面板暂退 |
+| **`Game--_NVIDIA.exe`（N 卡专版）** | **NVIDIA GeForce** | 核心双档清显存 + 直连驱动 `nvml.dll` 实时功耗/温度/频率遥测（无需额外插件）；已彻底剔除并隐藏 AMD ADLX/驱动面板模块，界面更干净（如需降压超频建议搭配 MSI Afterburner） |
+
+| 通用核心模块（两版一致） | 说明 |
+|---|---|
+| **显存诊断 & 双档清显存引擎** | 核心主打功能；按独显 LUID 拆解 5 段显存，支持普通模式与 PS5 极限模式及恢复账本 |
+| **进程优先级 / 混合核调度 / 时钟锁** | 游戏提权、MMCSS 优先级、0.5ms 高精度时钟、反作弊与常用代理/启动器严格白名单 |
+| **局内 F8 数据条（RTSS 桥接）** | 内置脱敏 `game_minus.ovl` 模板，装有 RTSS 时自动写入，按 `F8` 一键呼出/隐藏 |
+| **局后游戏战报** | 自动记录平均帧 / 1% Low / GPU 功耗 / CPU 温度功耗，随时在「战报」页复盘 |
 
 ---
 
 ## 快速开始
 
-### 方式一：直接下载成品（推荐）
-1. 前往本仓库右侧的 **[Releases](../../releases)** 页面，下载最新的 `Game--.exe`（单文件约 0.7 MB）。
+### 方式一：按显卡直接下载成品（推荐）
+1. 前往本仓库右侧的 **[Releases](../../releases)** 页面，按你的显卡下载对应单文件（均约 0.7 MB）：
+   - **A 卡用户** → 下载 **`Game--_AMD.exe`**
+   - **N 卡用户** → 下载 **`Game--_NVIDIA.exe`**
 2. 系统需要已安装 **[.NET 6.0 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/6.0)**（若未安装，双击时 Windows 会自动给出官方下载跳转）。
 3. 右键以管理员身份运行（或在设置中开启计划任务静默自启），即可在托盘常驻并自动识别 Steam / WeGame / 自定义添加的游戏。
 
@@ -105,15 +112,18 @@ cd Game--
 # 运行 610 项隔离单元测试与回归校验（不会改动你的真实系统）
 dotnet run --project tests/Regression.csproj -c Release
 
-# 发布单文件可执行程序
-dotnet publish src/FullThrottleGameMode.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
+# 编译 AMD 专版（输出 publish/amd/Game--_AMD.exe）
+dotnet publish src/FullThrottleGameMode.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:GpuEdition=AMD -o publish/amd
+
+# 编译 NVIDIA 专版（输出 publish/nvidia/Game--_NVIDIA.exe）
+dotnet publish src/FullThrottleGameMode.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:GpuEdition=NVIDIA -o publish/nvidia
 ```
 
 ### 只读体检模式
 想先看看软件在自己机器上能读到哪些硬件信息，又不想触发任何系统调整，可以直接运行：
 
 ```powershell
-.\Game--.exe --diagnose
+.\Game--_AMD.exe --diagnose     # 或 .\Game--_NVIDIA.exe --diagnose
 ```
 
 会在同目录生成一份纯只读诊断文本，包含显卡显存实测、CPU 拓扑和配置状态。

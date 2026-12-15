@@ -18,6 +18,20 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(GpuEdition)' == 'AMD'">
+    <DefineConstants>$(DefineConstants);EDITION_AMD</DefineConstants>
+    <AssemblyName>Game--_AMD</AssemblyName>
+    <Product>Game-- 游戏减减 v3.0 (AMD 专版)</Product>
+    <Description>Game--（游戏减减）AMD 专版：Windows 11 双档清显存 + AMD ADL2 遥测 + ADLX 超频静音档切换，0 MB 独显占用界面</Description>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GpuEdition)' == 'NVIDIA'">
+    <DefineConstants>$(DefineConstants);EDITION_NVIDIA</DefineConstants>
+    <AssemblyName>Game--_NVIDIA</AssemblyName>
+    <Product>Game-- 游戏减减 v3.0 (NVIDIA 专版)</Product>
+    <Description>Game--（游戏减减）NVIDIA 专版：Windows 11 双档清显存 + NVIDIA NVML 实时遥测 + 游戏优先级调度，0 MB 独显占用界面</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="Assets\game_minus.ovl" LogicalName="GameMinus.Assets.game_minus.ovl" />
   </ItemGroup>

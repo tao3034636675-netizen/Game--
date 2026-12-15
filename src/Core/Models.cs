@@ -11,6 +11,30 @@ public static class AppMetadata
     public const string Version = "3.0.0";
     public const string DisplayVersion = "v3.0";
     public const string WakeUpEventName = @"Local\FullThrottleGameMode_WakeUp_v300";
+
+#if EDITION_AMD
+    public const string GpuEdition = "AMD";
+    public const string EditionBadge = "AMD 专版";
+    public static bool SupportsAmdAdl => true;
+    public static bool SupportsAmdAdlx => true;
+    public static bool SupportsNvidiaNvml => false;
+#elif EDITION_NVIDIA
+    public const string GpuEdition = "NVIDIA";
+    public const string EditionBadge = "NVIDIA 专版";
+    public static bool SupportsAmdAdl => false;
+    public static bool SupportsAmdAdlx => false;
+    public static bool SupportsNvidiaNvml => true;
+#else
+    public const string GpuEdition = "Universal";
+    public const string EditionBadge = "";
+    public static bool SupportsAmdAdl => true;
+    public static bool SupportsAmdAdlx => true;
+    public static bool SupportsNvidiaNvml => true;
+#endif
+
+    public static string DisplayTitle => string.IsNullOrEmpty(EditionBadge)
+        ? $"{AppName} {DisplayVersion}"
+        : $"{AppName} {DisplayVersion} · {EditionBadge}";
 }
 
 public sealed class GpuFanPoint

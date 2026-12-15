@@ -146,13 +146,14 @@ public partial class MainWindow : Window
             _trayIcon = new Forms.NotifyIcon
             {
                 Icon = _idleIcon,
-                Text = $"{AppMetadata.AppName} {AppMetadata.DisplayVersion}（待机护航中）",
+                Text = $"{AppMetadata.DisplayTitle}（待机护航中）",
                 Visible = true
             };
             _trayIcon.DoubleClick += (_, _) => RestoreFromTray();
             BuildTrayMenu();
         }
 
+        ApplyGpuEditionUi();
         InitUiFromConfig();
         RefreshAuditGrid();
         RefreshAutoStartButton();
@@ -321,6 +322,26 @@ public partial class MainWindow : Window
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("彻底退出并恢复系统状态", null, (_, _) => ExitApplication());
         _trayIcon.ContextMenuStrip = menu;
+    }
+
+    private void ApplyGpuEditionUi()
+    {
+        Title = AppMetadata.DisplayTitle;
+        TxtSidebarVersionFooter.Text = string.IsNullOrEmpty(AppMetadata.EditionBadge)
+            ? $"{AppMetadata.AppName} {AppMetadata.DisplayVersion} · 全程 0 显存渲染"
+            : $"{AppMetadata.AppName} {AppMetadata.DisplayVersion} · {AppMetadata.EditionBadge}";
+
+        if (!AppMetadata.SupportsAmdAdlx)
+        {
+            RowExtremeAmdDvr.Visibility = Visibility.Collapsed;
+            SepExtremeAmdDvr.Visibility = Visibility.Collapsed;
+            RowExtremeCloseRadeonPanel.Visibility = Visibility.Collapsed;
+            SepExtremeCloseRadeonPanel.Visibility = Visibility.Collapsed;
+            RowAmdAdlxTuning.Visibility = Visibility.Collapsed;
+            SepAmdAdlxTuning.Visibility = Visibility.Collapsed;
+            RowNvidiaEditionNote.Visibility = Visibility.Visible;
+            SepNvidiaEditionNote.Visibility = Visibility.Visible;
+        }
     }
 
     private void InitUiFromConfig()
