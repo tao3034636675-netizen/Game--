@@ -9,6 +9,12 @@ A lightweight, ad-free Windows 11 game optimizer built around one core job: **ac
 > This project started as a personal tool built and tested on the author's own Windows 11 gaming PC to reclaim 1.5–4 GB of VRAM eaten by desktop apps during 4K ray-traced gaming.  
 > **The core VRAM liberation engine, priority scheduling, and ledger-backed auto-restore are solid and work across Windows 11 PCs.** Because PC hardware, GPU drivers, and background app setups vary widely, fresh installs ship with neutral safe defaults (`0` GPU offsets, auto-OC disabled) and cross-vendor telemetry, though edge cases on other configurations may still need tuning. Issues and PRs are very welcome!
 
+> [!WARNING]
+> **Known Issues & Trade-offs (Read Before Using)**
+> 1. **Noticeable stutter / brief black flash when entering and exiting games**: Because Game-- aggressively suspends VRAM-heavy background apps, flushes DWM caches, and restarts the Windows shell (`explorer.exe`) upon exit, **transitioning into a game and returning to the desktop currently freezes/stutters for a few seconds** (a known rough edge we haven't made seamless yet).
+> 2. **Desktop is virtually unusable while active — gaming-only mode**: Once active (especially in **PS5 Extreme Mode** or with browser/Electron GPU freezing enabled), your PC behaves like a dedicated console. The taskbar, wallpaper, chat/music apps, and browser GPU processes are suspended/frozen, meaning **Alt+Tabbing to browse, chat, or work will feel broken/unresponsive until you exit the game and auto-restore finishes**.
+> 3. **Need desktop multitasking while gaming?** Stick to **Normal Mode** and disable *Suspend Explorer Shell* and *Freeze Background Browser GPUs* on the Strategy page (less VRAM reclaimed, but your desktop stays usable).
+
 ---
 
 ## Core Highlights
